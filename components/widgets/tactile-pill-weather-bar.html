@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tactile Dark Pill — Day Navigator &amp; Weather Capsule</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Tactile Dark Pill Day & Weather Bar",
+  "category": "widgets",
+  "themes": ["dark"],
+  "tags": [
+    "tactile",
+    "pill-ui",
+    "weather",
+    "day-picker",
+    "skeuomorphic",
+    "dark-matte",
+    "air-quality",
+    "micro-widget",
+    "toolbar"
+  ],
+  "description": "Minimalist stacked dark-olive tactile pill capsules featuring a day selector with glowing amber task icon, circular prev/next/add controls, and a split weather & air-quality readout capsule.",
+  "techniques": [
+    "Recessed outer pill troughs with raised 1px top-specular inner capsules",
+    "Directional SVG drop-shadow neon accents for amber and mint status icons",
+    "Interactive day-cycling state synchronizing date label, temperature, and air quality"
+  ],
+  "recipe": "Nest raised beveled capsules (1px top-highlight + soft drop-shadow) inside a darker recessed pill trough (#252724) over a finely grained charcoal-olive backdrop.",
+  "preview": {
+    "mode": "center",
+    "bg": "#1e201d"
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --bg-top: #2c2f2a;
+    --bg-mid: #20221f;
+    --bg-bot: #171917;
+
+    --trough-top: #232522;
+    --trough-bot: #2b2e2a;
+    --trough-border: #151715;
+
+    --pill-top: #343732;
+    --pill-bot: #272925;
+    --pill-border: rgba(255, 255, 255, 0.085);
+
+    --text-main: #e6e9e4;
+    --text-muted: #989c96;
+
+    --amber: #f59e42;
+    --amber-glow: rgba(245, 158, 66, 0.55);
+    --mint: #4ade80;
+    --mint-glow: rgba(74, 222, 128, 0.45);
+  }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse 90% 65% at 50% 10%, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle tactile film noise */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .widget-stack {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Outer Recessed Capsule Trough */
+  .pill-trough {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--trough-top) 0%, var(--trough-bot) 100%);
+    border: 1px solid var(--trough-border);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.68),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+      0 14px 32px rgba(0, 0, 0, 0.48),
+      0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  /* Inner Raised Tactile Surface */
+  .raised-surface {
+    background: linear-gradient(180deg, var(--pill-top) 0%, var(--pill-bot) 100%);
+    border: 1px solid var(--pill-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.11),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+      0 4px 10px rgba(0, 0, 0, 0.48);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, box-shadow 0.14s ease;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Top Capsule: Day Selector Pill */
+  .day-selector-pill {
+    height: 44px;
+    min-width: 198px;
+    padding: 0 16px 0 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .day-selector-pill:hover {
+    filter: brightness(1.06);
+  }
+
+  .day-selector-pill:active {
+    transform: translateY(1px) scale(0.99);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.55),
+      0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  .day-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .task-icon {
+    width: 19px;
+    height: 19px;
+    color: var(--amber);
+    filter: drop-shadow(0 0 6px var(--amber-glow));
+    flex-shrink: 0;
+  }
+
+  .day-label {
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+  }
+
+  .chevron-down {
+    width: 15px;
+    height: 15px;
+    color: #d0d4ce;
+    transition: transform 0.2s ease;
+  }
+
+  .dots-btn {
+    width: 30px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    color: #c2c6c0;
+    border-radius: 999px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .dots-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  /* Circular Action Buttons (<, >, +) */
+  .circle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #d8dcd6;
+  }
+
+  .circle-btn:hover {
+    filter: brightness(1.08);
+    color: #ffffff;
+  }
+
+  .circle-btn:active {
+    transform: translateY(1px) scale(0.94);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.65),
+      0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .circle-btn.is-add {
+    color: var(--amber);
+  }
+
+  .circle-btn.is-add svg {
+    filter: drop-shadow(0 0 6px var(--amber-glow));
+  }
+
+  /* Bottom Capsule: Split Weather & Air Quality */
+  .weather-pill {
+    height: 44px;
+    padding: 0 18px 0 17px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .temp-main {
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--text-main);
+  }
+
+  .temp-bounds {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .bound-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .arrow-up {
+    color: var(--amber);
+    filter: drop-shadow(0 0 4px rgba(245, 158, 66, 0.45));
+  }
+
+  .arrow-down {
+    color: var(--mint);
+    filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.4));
+  }
+
+  .aqi-pill {
+    height: 44px;
+    padding: 0 20px 0 15px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wind-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--mint);
+    filter: drop-shadow(0 0 5px var(--mint-glow));
+    flex-shrink: 0;
+  }
+
+  .aqi-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .aqi-text strong {
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  /* Subtle ping animation on + click */
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(245, 158, 66, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.11); }
+    100% { box-shadow: 0 0 0 12px rgba(245, 158, 66, 0), inset 0 1px 0 rgba(255, 255, 255, 0.11); }
+  }
+  .circle-btn.is-add.ping {
+    animation: pulseGlow 0.45s ease-out;
+  }
+</style>
+</head>
+<body>
+
+  <div class="widget-stack">
+    <!-- Top Capsule: Day Switcher & Action Buttons -->
+    <div class="pill-trough" role="toolbar" aria-label="Day navigation">
+      <button class="day-selector-pill raised-surface" id="dayBtn" type="button" title="Cycle day">
+        <span class="day-left">
+          <svg class="task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="14" height="16" rx="3"/>
+            <path d="M8 9h6M8 13h3"/>
+            <path d="m14 16 2 2 4-4"/>
+          </svg>
+          <span class="day-label" id="dayLabel">Today</span>
+        </span>
+        <svg class="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+
+      <button class="dots-btn" id="dotsBtn" type="button" aria-label="More options" title="Reset to Today">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="5" cy="12" r="1.7"/>
+          <circle cx="12" cy="12" r="1.7"/>
+          <circle cx="19" cy="12" r="1.7"/>
+        </svg>
+      </button>
+
+      <button class="circle-btn raised-surface" id="prevBtn" type="button" aria-label="Previous day">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <button class="circle-btn raised-surface" id="nextBtn" type="button" aria-label="Next day">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+
+      <button class="circle-btn raised-surface is-add" id="addBtn" type="button" aria-label="Add task" title="Quick add">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Capsule: Weather & Air Quality -->
+    <div class="pill-trough" aria-label="Weather telemetry">
+      <div class="weather-pill raised-surface">
+        <span class="temp-main" id="tempMain">21°</span>
+        <span class="temp-bounds">
+          <span class="bound-item">
+            <svg class="arrow-up" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+            <span id="tempHigh">22°</span>
+          </span>
+          <span class="bound-item">
+            <svg class="arrow-down" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+            <span id="tempLow">19°</span>
+          </span>
+        </span>
+      </div>
+
+      <div class="aqi-pill raised-surface">
+        <svg class="wind-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+          <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+          <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+        </svg>
+        <span class="aqi-text">Air quality: <strong id="aqiVal">good</strong></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const days = [
+    { label: 'Yesterday', temp: '19°', high: '21°', low: '16°', aqi: 'fresh' },
+    { label: 'Today',     temp: '21°', high: '22°', low: '19°', aqi: 'good' },
+    { label: 'Tomorrow',  temp: '23°', high: '25°', low: '18°', aqi: 'good' },
+    { label: 'Wednesday', temp: '18°', high: '20°', low: '14°', aqi: 'fair' },
+    { label: 'Thursday',  temp: '20°', high: '22°', low: '17°', aqi: 'fresh' }
+  ];
+
+  let idx = 1;
+  const dayLabel = document.getElementById('dayLabel');
+  const tempMain = document.getElementById('tempMain');
+  const tempHigh = document.getElementById('tempHigh');
+  const tempLow  = document.getElementById('tempLow');
+  const aqiVal   = document.getElementById('aqiVal');
+  const addBtn   = document.getElementById('addBtn');
+
+  function render() {
+    const d = days[idx];
+    dayLabel.textContent = d.label;
+    tempMain.textContent = d.temp;
+    tempHigh.textContent = d.high;
+    tempLow.textContent  = d.low;
+    aqiVal.textContent   = d.aqi;
+  }
+
+  document.getElementById('dayBtn').addEventListener('click', () => {
+    idx = (idx + 1) % days.length;
+    render();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    idx = (idx - 1 + days.length) % days.length;
+    render();
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    idx = (idx + 1) % days.length;
+    render();
+  });
+
+  document.getElementById('dotsBtn').addEventListener('click', () => {
+    idx = 1;
+    render();
+  });
+
+  addBtn.addEventListener('click', () => {
+    addBtn.classList.remove('ping');
+    void addBtn.offsetWidth;
+    addBtn.classList.add('ping');
+  });
+})();
+</script>
+</body>
+</html>

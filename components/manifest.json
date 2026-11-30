@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-30T12:53:18.253Z",
- "count": 94,
+ "generated": "2026-11-30T13:15:43.411Z",
+ "count": 96,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -1477,6 +1477,41 @@
     "mode": "page",
     "width": 960,
     "height": 620
+   },
+   "hasJs": true
+  },
+  {
+   "id": "ember-flare-navbar",
+   "path": "components/navigation/ember-flare-navbar.html",
+   "title": "Ember Flare Obsidian Navigation Bar",
+   "category": "navigation",
+   "themes": [
+    "dark",
+    "retro",
+    "glass"
+   ],
+   "tags": [
+    "navbar",
+    "navigation",
+    "neon-flare",
+    "obsidian",
+    "copper-glow",
+    "portfolio",
+    "cyberpunk",
+    "animated-indicator",
+    "dark-glass"
+   ],
+   "description": "Futuristic pitch-black obsidian navigation bar featuring sliding dual-edge copper laser flares, vertical ambient light cones, dashed slot dividers, a developer identity block, and a recessed edge status ring.",
+   "techniques": [
+    "Synchronized top and bottom border light-flare filaments positioned dynamically via offsetLeft",
+    "Radial elliptical light-cone aura gliding smoothly behind the active navigation slot",
+    "Dashed vertical slot separators with recessed glowing circular edge pod"
+   ],
+   "recipe": "Position two glowing linear-gradient flare filaments on the top and bottom 1px borders of a dark glass bar, and animate their translateX/width to match the active nav button's bounding box.",
+   "preview": {
+    "mode": "page",
+    "width": 1140,
+    "height": 520
    },
    "hasJs": true
   },
@@ -3191,6 +3226,38 @@
     "mode": "page",
     "width": 1080,
     "height": 720
+   },
+   "hasJs": true
+  },
+  {
+   "id": "tactile-pill-weather-bar",
+   "path": "components/widgets/tactile-pill-weather-bar.html",
+   "title": "Tactile Dark Pill Day & Weather Bar",
+   "category": "widgets",
+   "themes": [
+    "dark"
+   ],
+   "tags": [
+    "tactile",
+    "pill-ui",
+    "weather",
+    "day-picker",
+    "skeuomorphic",
+    "dark-matte",
+    "air-quality",
+    "micro-widget",
+    "toolbar"
+   ],
+   "description": "Minimalist stacked dark-olive tactile pill capsules featuring a day selector with glowing amber task icon, circular prev/next/add controls, and a split weather & air-quality readout capsule.",
+   "techniques": [
+    "Recessed outer pill troughs with raised 1px top-specular inner capsules",
+    "Directional SVG drop-shadow neon accents for amber and mint status icons",
+    "Interactive day-cycling state synchronizing date label, temperature, and air quality"
+   ],
+   "recipe": "Nest raised beveled capsules (1px top-highlight + soft drop-shadow) inside a darker recessed pill trough (#252724) over a finely grained charcoal-olive backdrop.",
+   "preview": {
+    "mode": "center",
+    "bg": "#1e201d"
    },
    "hasJs": true
   },

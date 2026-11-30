@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember Flare — Obsidian Glass Navigation Bar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Ember Flare Obsidian Navigation Bar",
+  "category": "navigation",
+  "themes": ["dark", "retro", "glass"],
+  "tags": [
+    "navbar",
+    "navigation",
+    "neon-flare",
+    "obsidian",
+    "copper-glow",
+    "portfolio",
+    "cyberpunk",
+    "animated-indicator",
+    "dark-glass"
+  ],
+  "description": "Futuristic pitch-black obsidian navigation bar featuring sliding dual-edge copper laser flares, vertical ambient light cones, dashed slot dividers, a developer identity block, and a recessed edge status ring.",
+  "techniques": [
+    "Synchronized top and bottom border light-flare filaments positioned dynamically via offsetLeft",
+    "Radial elliptical light-cone aura gliding smoothly behind the active navigation slot",
+    "Dashed vertical slot separators with recessed glowing circular edge pod"
+  ],
+  "recipe": "Position two glowing linear-gradient flare filaments on the top and bottom 1px borders of a dark glass bar, and animate their translateX/width to match the active nav button's bounding box.",
+  "preview": {
+    "mode": "page",
+    "width": 1140,
+    "height": 520
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --void: #020203;
+    --bar-bg: #070709;
+    --ember: #ff7a29;
+    --ember-hot: #ffd1a6;
+    --ember-glow: rgba(255, 112, 32, 0.85);
+    --text-bright: #f4f4f5;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+    --flare-x: 268px;
+    --flare-w: 112px;
+  }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 50%, #09080a 0%, var(--void) 75%);
+    color: var(--text-bright);
+    font-family: 'JetBrains Mono', 'Inter', monospace;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .nav-stage {
+    width: 100%;
+    max-width: 1080px;
+    position: relative;
+  }
+
+  /* Main Horizontal Obsidian Bar */
+  .ember-navbar {
+    position: relative;
+    width: 100%;
+    height: 118px;
+    background: linear-gradient(180deg, rgba(16, 14, 15, 0.92) 0%, rgba(7, 7, 9, 0.98) 50%, rgba(14, 12, 13, 0.92) 100%);
+    border-top: 1px solid rgba(255, 140, 75, 0.24);
+    border-bottom: 1px solid rgba(255, 140, 75, 0.24);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    overflow: hidden;
+    box-shadow:
+      0 -12px 45px rgba(255, 95, 20, 0.06),
+      0 12px 45px rgba(255, 95, 20, 0.06);
+  }
+
+  /* Subtle internal glass sheen */
+  .ember-navbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 32%, transparent 78%, rgba(255, 140, 60, 0.025) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Sliding Vertical Ambient Light Cone Behind Active Tab */
+  .flare-aura {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--flare-x);
+    width: var(--flare-w);
+    background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(255, 108, 30, 0.16) 0%, rgba(255, 80, 15, 0.04) 55%, transparent 85%);
+    pointer-events: none;
+    transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1;
+  }
+
+  /* Sliding Top & Bottom Laser Edge Flares */
+  .edge-flare {
+    position: absolute;
+    left: calc(var(--flare-x) - 18px);
+    width: calc(var(--flare-w) + 36px);
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #ff5e14 22%, var(--ember-hot) 50%, #ff5e14 78%, transparent 100%);
+    box-shadow:
+      0 0 14px 2px rgba(255, 106, 26, 0.9),
+      0 0 34px 6px rgba(255, 90, 15, 0.45);
+    pointer-events: none;
+    transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 6;
+  }
+
+  .edge-flare.top { top: -1px; }
+  .edge-flare.bottom { bottom: -1px; }
+
+  /* Left Identity Block */
+  .brand-block {
+    position: relative;
+    z-index: 3;
+    width: 226px;
+    padding: 0 24px 0 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-name-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-name {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--text-bright);
+    white-space: nowrap;
+  }
+
+  .brand-trace {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 122, 41, 0.12), rgba(255, 122, 41, 0.8));
+    position: relative;
+  }
+
+  .brand-trace::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ember);
+    box-shadow: 0 0 8px var(--ember);
+  }
+
+  .brand-role {
+    font-size: 9px;
+    line-height: 1.65;
+    letter-spacing: 0.11em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* Center Navigation Slots */
+  .nav-items {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: stretch;
+  }
+
+  .nav-btn {
+    position: relative;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 6px;
+    outline: none;
+    transition: color 0.25s ease;
+  }
+
+  /* Dashed Vertical Slot Dividers */
+  .nav-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 26%;
+    bottom: 26%;
+    width: 1px;
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 35%, transparent 35%);
+    background-size: 1px 7px;
+  }
+
+  .nav-btn:hover {
+    color: #e5e7eb;
+  }
+
+  .nav-btn svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.55;
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+
+  .nav-btn:hover svg {
+    transform: translateY(-1px);
+  }
+
+  .nav-label {
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Short horizontal glow bar under active label */
+  .nav-btn::after {
+    content: "";
+    position: absolute;
+    bottom: 18px;
+    width: 34px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--ember);
+    box-shadow: 0 0 8px var(--ember-glow);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-btn.active {
+    color: var(--ember);
+  }
+
+  .nav-btn.active svg {
+    color: var(--ember);
+    filter: drop-shadow(0 0 8px rgba(255, 122, 41, 0.72));
+  }
+
+  .nav-btn.active .nav-label {
+    text-shadow: 0 0 10px rgba(255, 122, 41, 0.55);
+  }
+
+  .nav-btn.active::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  /* Right Edge Recessed Circular Status Pod */
+  .right-pod {
+    position: relative;
+    z-index: 3;
+    width: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .edge-ring-btn {
+    width: 68px;
+    height: 68px;
+    margin-right: -24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 50%, rgba(255, 110, 30, 0.14) 0%, rgba(12, 10, 10, 0.96) 72%);
+    border: 1.5px solid rgba(255, 122, 41, 0.65);
+    box-shadow:
+      0 0 16px rgba(255, 110, 30, 0.32),
+      inset 0 0 14px rgba(255, 110, 30, 0.22);
+    color: #fca572;
+    font: inherit;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .edge-ring-btn:hover {
+    border-color: var(--ember-hot);
+    box-shadow:
+      0 0 22px rgba(255, 122, 41, 0.55),
+      inset 0 0 16px rgba(255, 122, 41, 0.32);
+  }
+
+  /* Corner geometric delta accent */
+  .corner-delta {
+    position: absolute;
+    right: 26px;
+    bottom: 4px;
+    width: 14px;
+    height: 10px;
+    border-left: 1px solid rgba(255, 122, 41, 0.4);
+    border-right: 1px solid rgba(255, 122, 41, 0.4);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    background: rgba(255, 122, 41, 0.12);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-stage">
+  <nav class="ember-navbar" id="emberNav" aria-label="Primary navigation">
+    <div class="edge-flare top"></div>
+    <div class="edge-flare bottom"></div>
+    <div class="flare-aura"></div>
+
+    <!-- Brand Identity -->
+    <div class="brand-block">
+      <div class="brand-name-row">
+        <span class="brand-name">ADITYA RAO</span>
+        <span class="brand-trace" aria-hidden="true"></span>
+      </div>
+      <div class="brand-role">
+        FULL STACK DEVELOPER<br>
+        &amp; AI BUILDER
+      </div>
+    </div>
+
+    <!-- 6 Navigation Items -->
+    <div class="nav-items" id="navItems">
+      <button class="nav-btn active" type="button" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>
+        </svg>
+        <span class="nav-label">HOME</span>
+      </button>
+
+      <button class="nav-btn" type="button" data-tab="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M5 20a7 7 0 0 1 14 0"/>
+        </svg>
+        <span class="nav-label">ABOUT</span>
+      </button>
+
+      <button class="nav-btn" type="button" data-tab="work">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="7" width="18" height="13" rx="2"/>
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <path d="M3 12h18"/>
+        </svg>
+        <span class="nav-label">WORK</span>
+      </button>
+
+      <button class="nav-btn" type="button" data-tab="skills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 8-4 4 4 4"/>
+          <path d="m16 8 4 4-4 4"/>
+          <path d="m14 5-4 14"/>
+        </svg>
+        <span class="nav-label">SKILLS</span>
+      </button>
+
+      <button class="nav-btn" type="button" data-tab="experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9"/>
+        </svg>
+        <span class="nav-label">EXPERIENCE</span>
+      </button>
+
+      <button class="nav-btn" type="button" data-tab="contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="m3 7 9 6 9-6"/>
+        </svg>
+        <span class="nav-label">CONTACT</span>
+      </button>
+    </div>
+
+    <!-- Right Recessed Edge Pod -->
+    <div class="right-pod">
+      <button class="edge-ring-btn" id="edgeRingBtn" type="button" title="Cycle active tab">LE</button>
+      <div class="corner-delta" aria-hidden="true"></div>
+    </div>
+  </nav>
+</div>
+
+<script>
+(() => {
+  const nav = document.getElementById('emberNav');
+  const buttons = Array.from(document.querySelectorAll('.nav-btn'));
+  const edgeBtn = document.getElementById('edgeRingBtn');
+
+  function moveFlareTo(btn) {
+    const navRect = nav.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const x = btnRect.left - navRect.left;
+    nav.style.setProperty('--flare-x', `${x.toFixed(1)}px`);
+    nav.style.setProperty('--flare-w', `${btnRect.width.toFixed(1)}px`);
+  }
+
+  function setActive(btn) {
+    buttons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    moveFlareTo(btn);
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => setActive(btn));
+  });
+
+  edgeBtn.addEventListener('click', () => {
+    const cur = buttons.findIndex(b => b.classList.contains('active'));
+    const next = buttons[(cur + 1) % buttons.length];
+    setActive(next);
+  });
+
+  window.addEventListener('resize', () => {
+    const active = buttons.find(b => b.classList.contains('active'));
+    if (active) moveFlareTo(active);
+  });
+
+  // Initial sync after layout
+  requestAnimationFrame(() => {
+    const active = buttons.find(b => b.classList.contains('active'));
+    if (active) moveFlareTo(active);
+  });
+})();
+</script>
+</body>
+</html>
