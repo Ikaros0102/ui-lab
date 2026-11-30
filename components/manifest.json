@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-18T12:43:31.249Z",
- "count": 92,
+ "generated": "2026-11-30T12:53:18.253Z",
+ "count": 94,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -1649,6 +1649,42 @@
    "hasJs": false
   },
   {
+   "id": "isometric-caustic-typography",
+   "path": "components/text-effects/isometric-caustic-typography.html",
+   "title": "Isometric Caustic Light-Cast Typography Studio",
+   "category": "text-effects",
+   "themes": [
+    "dark",
+    "retro"
+   ],
+   "tags": [
+    "typography",
+    "isometric",
+    "3d-text",
+    "poster",
+    "neon",
+    "neon-shadow",
+    "caustic-reflection",
+    "interactive-text",
+    "editorial",
+    "blur-gradient",
+    "css-3d"
+   ],
+   "description": "Interactive editorial poster studio recreating isometric standing typography with progressive multi-stage glowing floor reflections ('1998 / SEPTEMBER'). Features real-time live inputs for both isometric text planes, progressive optical depth-of-field blur masks, editable subtitle/quote, and 4 neon light-cast color presets.",
+   "techniques": [
+    "dual-axis isometric typography (left-descending +28deg and right-ascending -28deg planes)",
+    "4-layer progressive optical blur reflection stack using CSS mask-image to transition from crisp white contact glow to wide crimson floor bloom",
+    "auto-scaling dynamic font sizing and real-time multi-layer DOM text synchronization"
+   ],
+   "recipe": "Combines condensed Impact/Anton display typography with stacked skewed reflection planes and feathered linear opacity masks over a deep plum-void canvas (#1c1421).",
+   "preview": {
+    "mode": "page",
+    "width": 1240,
+    "height": 960
+   },
+   "hasJs": true
+  },
+  {
    "id": "liquid-chrome-text",
    "path": "components/text-effects/liquid-chrome-text.html",
    "title": "Deep Liquid Sheen Metallic Typography",
@@ -2868,6 +2904,42 @@
     "mode": "page",
     "width": 1080,
     "height": 760
+   },
+   "hasJs": true
+  },
+  {
+   "id": "reagle-matte-dashboard",
+   "path": "components/widgets/reagle-matte-dashboard.html",
+   "title": "Reagle OS — Matte Frosted Dashboard",
+   "category": "widgets",
+   "themes": [
+    "light",
+    "glass"
+   ],
+   "tags": [
+    "matte-ui",
+    "dashboard",
+    "mint-accent",
+    "frosted",
+    "sidebar",
+    "tree-view",
+    "dock",
+    "minimal",
+    "monochrome"
+   ],
+   "description": "Tactile matte light-grey workspace shell with a detached dark icon dock, frosted sidebar navigation, collapsible document tree, mint-glowing growth badge (+204%), and interactive workflow tabs.",
+   "techniques": [
+    "Matte anodized surface gradients",
+    "Mint-green ambient pill glow",
+    "Detached vertical hardware dock",
+    "Collapsible tree view with connector lines",
+    "Specular 1px top-edge bevels"
+   ],
+   "recipe": "Combine a neutral matte grey canvas (#b8b9b7) with soft top-edge white highlights and diffused drop shadows. Separate navigation into a floating charcoal capsule dock and a frosted sidebar, then punctuate key metrics like the +204% badge with a soft mint-green glow.",
+   "preview": {
+    "mode": "page",
+    "width": 1100,
+    "height": 780
    },
    "hasJs": true
   },

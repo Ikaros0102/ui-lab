@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reagle OS — Matte Frosted Dashboard &amp; Mint Accents</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Reagle OS — Matte Frosted Dashboard",
+  "category": "widgets",
+  "themes": ["light", "glass"],
+  "tags": [
+    "matte-ui",
+    "dashboard",
+    "mint-accent",
+    "frosted",
+    "sidebar",
+    "tree-view",
+    "dock",
+    "minimal",
+    "monochrome"
+  ],
+  "description": "Tactile matte light-grey workspace shell with a detached dark icon dock, frosted sidebar navigation, collapsible document tree, mint-glowing growth badge (+204%), and interactive workflow tabs.",
+  "techniques": [
+    "Matte anodized surface gradients",
+    "Mint-green ambient pill glow",
+    "Detached vertical hardware dock",
+    "Collapsible tree view with connector lines",
+    "Specular 1px top-edge bevels"
+  ],
+  "recipe": "Combine a neutral matte grey canvas (#b8b9b7) with soft top-edge white highlights and diffused drop shadows. Separate navigation into a floating charcoal capsule dock and a frosted sidebar, then punctuate key metrics like the +204% badge with a soft mint-green glow.",
+  "preview": {
+    "mode": "page",
+    "width": 1100,
+    "height": 780
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-canvas: #b7b8b6;
+    --surface-shell: #c6c7c5;
+    --surface-panel: #cbccca;
+    --surface-card: #d2d3d1;
+    --surface-recessed: #b9bab8;
+    --dock-dark: #1d1e20;
+
+    --ink-primary: #1a1b1c;
+    --ink-secondary: #4e5052;
+    --ink-muted: #787a7c;
+
+    --mint: #5ec9ab;
+    --mint-bright: #7ee6c8;
+    --mint-bg: rgba(94, 201, 171, 0.24);
+    --mint-glow: 0 0 16px rgba(94, 201, 171, 0.45), 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    --hairline: rgba(0, 0, 0, 0.11);
+    --shadow-shell: 0 24px 48px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-elevated: 0 8px 18px rgba(0, 0, 0, 0.12), var(--bevel-top);
+
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--ink-primary);
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.32) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 85%, rgba(0, 0, 0, 0.14) 0%, transparent 60%),
+      linear-gradient(155deg, #c7c8c6 0%, #b0b1af 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 22px;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+
+  /* Subtle matte anodized grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.14;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+    z-index: 0;
+  }
+
+  .workspace {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  /* ========================
+     LEFT FLOATING DOCK
+     ======================== */
+  .dock-col {
+    width: 58px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .dock-housing {
+    background: linear-gradient(180deg, #cfcfcd 0%, #bebfba 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: var(--shadow-shell), var(--bevel-top);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dock-housing.top-dock {
+    flex: 1;
+    justify-content: space-between;
+    padding-bottom: 18px;
+  }
+
+  .dock-capsule {
+    width: 100%;
+    background: linear-gradient(180deg, #242528 0%, #17181a 100%);
+    border-radius: 11px;
+    padding: 8px 4px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .dock-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.68);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+
+  .dock-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .dock-btn.is-active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 10px rgba(94, 201, 171, 0.28);
+  }
+
+  .dock-btn.is-active::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    width: 3px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--mint-bright);
+    box-shadow: 0 0 8px var(--mint);
+  }
+
+  .dock-vertical-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: rgba(0, 0, 0, 0.3);
+    text-transform: uppercase;
+    user-select: none;
+    padding: 12px 0;
+  }
+
+  .dock-housing.bottom-dock {
+    padding: 14px 6px 6px;
+    gap: 14px;
+  }
+
+  .dock-settings-box {
+    width: 100%;
+    height: 44px;
+    background: linear-gradient(180deg, #252629 0%, #191a1c 100%);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: rgba(255, 255, 255, 0.85);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.12s ease, color 0.15s ease;
+  }
+
+  .dock-settings-box:hover {
+    color: var(--mint-bright);
+  }
+
+  /* ========================
+     MAIN APP WINDOW
+     ======================== */
+  .app-window {
+    flex: 1;
+    background: linear-gradient(160deg, #cbccca 0%, #bdbfbd 100%);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 20px;
+    box-shadow: var(--shadow-shell), var(--bevel-top);
+    display: grid;
+    grid-template-columns: 285px 1fr;
+    overflow: hidden;
+    min-height: 700px;
+  }
+
+  /* ========================
+     SIDEBAR
+     ======================== */
+  .sidebar {
+    padding: 16px 16px 18px;
+    border-right: 1px solid var(--hairline);
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+  }
+
+  /* Subtle divider handle */
+  .sidebar::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 154px;
+    width: 7px;
+    height: 22px;
+    border-radius: 3px;
+    background: #d2d3d1;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  .win-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tl-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+
+  .tl-red { background: radial-gradient(circle at 35% 35%, #f5b4a8, #d98375); }
+  .tl-amber { background: radial-gradient(circle at 35% 35%, #f4dca6, #cfb06d); }
+  .tl-mint { background: radial-gradient(circle at 35% 35%, #b4f0de, #6ac4aa); box-shadow: 0 0 8px rgba(94, 201, 171, 0.55); }
+
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 0 6px;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1a1b1c;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .profile-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .profile-email {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .nav-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    padding: 0 6px 4px;
+  }
+
+  .nav-add-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.07);
+    color: var(--ink-primary);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-add-btn:hover {
+    background: var(--mint-bg);
+    color: #165e4b;
+  }
+
+  .nav-item {
+    width: 100%;
+    height: 33px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  .nav-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-item:hover:not(.is-active) {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .nav-item.is-active {
+    background: linear-gradient(180deg, #dedfde 0%, #c8c9c7 100%);
+    border-color: rgba(255, 255, 255, 0.55);
+    font-weight: 500;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12), var(--bevel-top);
+  }
+
+  .count-pill {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.38);
+    color: var(--ink-secondary);
+    font-size: 10.5px;
+    font-weight: 500;
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-item.is-active .count-pill {
+    background: var(--mint-bg);
+    color: #1c6b56;
+    box-shadow: 0 0 8px rgba(94, 201, 171, 0.42);
+  }
+
+  /* Sidebar search */
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 4px 0 6px;
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 10px;
+    color: var(--ink-secondary);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+    padding: 0 10px 0 32px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--ink-primary);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--mint);
+    box-shadow: 0 0 0 2px rgba(94, 201, 171, 0.25);
+  }
+
+  /* Documents Tree View */
+  .tree-card {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .tree-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: var(--ink-primary);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-sans);
+  }
+
+  .tree-row:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .tree-row.is-selected {
+    background: rgba(0, 0, 0, 0.09);
+    font-weight: 500;
+  }
+
+  .tree-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tree-children {
+    margin-left: 14px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(0, 0, 0, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* ========================
+     MAIN CONTENT AREA
+     ======================== */
+  .main-pane {
+    padding: 24px 28px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .dash-header h1 {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+  }
+
+  .dash-header p {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    margin-top: 4px;
+  }
+
+  /* Metric Card */
+  .metric-card {
+    background: linear-gradient(180deg, #d3d4d2 0%, #c1c2c0 100%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 14px;
+    padding: 18px 22px 20px;
+    box-shadow: var(--shadow-elevated);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .metric-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .metric-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .metric-num {
+    font-size: 52px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: #2c2e30;
+  }
+
+  .mint-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--mint-bg);
+    border: 1px solid rgba(126, 230, 200, 0.5);
+    color: #20856b;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--mint-glow);
+  }
+
+  .report-btn {
+    align-self: flex-start;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: var(--bevel-top);
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .report-btn:hover {
+    background: var(--mint-bg);
+    border-color: var(--mint);
+    box-shadow: var(--mint-glow);
+  }
+
+  /* Executions Tabs & Canvas */
+  .exec-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .exec-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .tabs-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 6px 2px 9px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .tab-btn[aria-selected="true"]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+  }
+
+  /* Frosted Drop/Content Canvas */
+  .drop-canvas {
+    flex: 1;
+    min-height: 210px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #d3d4d2 0%, #c4c5c3 100%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: var(--shadow-elevated);
+    position: relative;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Registration corner brackets */
+  .corner {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: rgba(0, 0, 0, 0.22);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .c-tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+  .c-tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+  .c-bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+  .c-br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+  .canvas-hint {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.5;
+  }
+
+  .workflow-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .wf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    font-size: 12.5px;
+  }
+
+  .wf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #1c6b56;
+    background: var(--mint-bg);
+    padding: 3px 9px;
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(94, 201, 171, 0.3);
+  }
+
+  .wf-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 6px var(--mint);
+  }
+
+  @media (max-width: 820px) {
+    .workspace { flex-direction: column; }
+    .dock-col { width: 100%; flex-direction: row; }
+    .dock-housing.top-dock { flex-direction: row; padding: 6px; }
+    .dock-capsule { flex-direction: row; justify-content: space-around; padding: 4px 8px; }
+    .dock-vertical-label { display: none; }
+    .app-window { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--hairline); }
+    .sidebar::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="workspace">
+
+  <!-- LEFT FLOATING HARDWARE DOCK -->
+  <aside class="dock-col" aria-label="System Dock">
+    <div class="dock-housing top-dock">
+      <div class="dock-capsule">
+        <button type="button" class="dock-btn" aria-label="Core">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+        </button>
+        <button type="button" class="dock-btn is-active" aria-label="Home">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        </button>
+        <button type="button" class="dock-btn" aria-label="Explore">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m14.5 9.5-5 2 2 5 5-2-2-5Z"/></svg>
+        </button>
+        <button type="button" class="dock-btn" aria-label="Assistant">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>
+        </button>
+        <button type="button" class="dock-btn" aria-label="Network">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/></svg>
+        </button>
+        <button type="button" class="dock-btn" aria-label="Nodes">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg>
+        </button>
+        <button type="button" class="dock-btn" aria-label="Containers">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12v9M12 12l8-4.5M12 12 4 7.5"/></svg>
+        </button>
+      </div>
+      <span class="dock-vertical-label">REAGLE 2025 NAV</span>
+    </div>
+
+    <div class="dock-housing bottom-dock">
+      <span class="dock-vertical-label">REAGLE SETTINGS</span>
+      <button type="button" class="dock-settings-box" aria-label="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.73 0-1.25.4-1.51 1z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN WINDOW -->
+  <div class="app-window">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="win-topbar">
+        <div class="traffic-lights">
+          <span class="tl-dot tl-red"></span>
+          <span class="tl-dot tl-amber"></span>
+          <span class="tl-dot tl-mint"></span>
+        </div>
+        <svg width="16" height="12" viewBox="0 0 22 14" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="1.3"><rect x="1" y="2" width="17" height="10" rx="2"/><path d="M20 5v4"/></svg>
+      </div>
+
+      <div class="profile-row">
+        <div class="avatar">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="13" r="6" fill="#d8d9d7"/>
+            <path d="M7 28c1.5-5 5-7 9-7s7.5 2 9 7" fill="#d8d9d7"/>
+            <circle cx="14" cy="12" r="1.3" fill="#1a1b1c"/>
+            <circle cx="18" cy="12" r="1.3" fill="#1a1b1c"/>
+          </svg>
+        </div>
+        <div>
+          <div class="profile-name">John Doe <span style="font-size:10px;opacity:0.6">&#9662;</span></div>
+          <div class="profile-email">customerpop@gmail.com</div>
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <div class="nav-group">
+        <div class="nav-group-head"><span>Projects</span></div>
+        <button type="button" class="nav-item is-active" data-nav="Dashboard">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#cbccca"/><circle cx="15" cy="17" r="2" fill="#cbccca"/></svg>
+            Dashboard
+          </span>
+          <span class="count-pill">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Library">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10h16v10H4zM3 10l2-5h14l2 5"/></svg>
+            Library
+          </span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Shared Projects">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            Shared Projects
+          </span>
+        </button>
+      </div>
+
+      <!-- Status -->
+      <div class="nav-group">
+        <div class="nav-group-head"><span>Status</span></div>
+        <button type="button" class="nav-item" data-nav="New">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            New
+          </span>
+          <span class="count-pill">3</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Updates">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Updates
+          </span>
+          <span class="count-pill">2</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Team Review">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M16 5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-4.7-4.2-5.3"/></svg>
+            Team Review
+          </span>
+        </button>
+      </div>
+
+      <!-- History -->
+      <div class="nav-group">
+        <div class="nav-group-head"><span>History</span></div>
+        <button type="button" class="nav-item" data-nav="Recently Edited">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>
+            Recently Edited
+          </span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Archive">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
+            Archive
+          </span>
+        </button>
+      </div>
+
+      <!-- Documents -->
+      <div class="nav-group">
+        <div class="nav-group-head">
+          <span>Documents</span>
+          <button type="button" class="nav-add-btn" aria-label="Add document">+</button>
+        </div>
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="docSearch" class="search-input" placeholder="Search" aria-label="Search documents">
+        </div>
+
+        <div class="tree-card" id="docTree">
+          <button type="button" class="tree-row" data-folder="root">
+            <span class="tree-left">
+              <span class="tree-arrow">&#9662;</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              System Management's
+            </span>
+            <span class="count-pill">12</span>
+          </button>
+
+          <div class="tree-children" data-branch="root">
+            <button type="button" class="tree-row" data-folder="updates">
+              <span class="tree-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                2025 Update's
+              </span>
+              <span class="count-pill">2</span>
+            </button>
+
+            <div class="tree-children" data-branch="updates">
+              <button type="button" class="tree-row">
+                <span class="tree-left">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                  Hiring Process
+                </span>
+                <span class="count-pill">4</span>
+              </button>
+              <button type="button" class="tree-row">
+                <span class="tree-left">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                  Billing Process
+                </span>
+                <span class="count-pill">3</span>
+              </button>
+            </div>
+
+            <button type="button" class="tree-row is-selected">
+              <span class="tree-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                Fundimentals
+              </span>
+              <span class="count-pill">4</span>
+            </button>
+
+            <button type="button" class="tree-row">
+              <span class="tree-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+                Off Grid Servers
+              </span>
+              <span class="count-pill">5</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-pane">
+      <header class="dash-header">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p>All Your Workflows And Permissions Management</p>
+      </header>
+
+      <section class="metric-card" aria-label="Executions summary">
+        <div class="metric-label">Executions</div>
+        <div class="metric-value-row">
+          <span class="metric-num">340</span>
+          <span class="mint-badge">&uarr; 204%</span>
+        </div>
+      </section>
+
+      <button type="button" class="report-btn" id="reportBtn">
+        <span>See Report</span>
+        <span>&rarr;</span>
+      </button>
+
+      <section class="exec-section">
+        <h2 class="exec-title">Executions</h2>
+
+        <div class="tabs-nav" role="tablist" aria-label="Execution views">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="workflows">Workflows</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="permissions">Permissions</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="executions">Executions</button>
+        </div>
+
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="mainSearch" class="search-input" placeholder="Search" aria-label="Search executions">
+        </div>
+
+        <div class="drop-canvas" id="dropCanvas">
+          <span class="corner c-tl"></span>
+          <span class="corner c-tr"></span>
+          <span class="corner c-bl"></span>
+          <span class="corner c-br"></span>
+          <p class="canvas-hint" id="canvasHint">Where workflows come together — drop a module or switch tabs to inspect active runs.</p>
+        </div>
+      </section>
+    </main>
+
+  </div>
+</div>
+
+<script>
+  // Dock icon active state
+  document.querySelectorAll('.dock-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dock-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+    });
+  });
+
+  // Sidebar navigation active state
+  const pageTitle = document.getElementById('pageTitle');
+  document.querySelectorAll('.nav-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach((i) => i.classList.remove('is-active'));
+      item.classList.add('is-active');
+      pageTitle.textContent = item.dataset.nav || 'Dashboard';
+    });
+  });
+
+  // Tree view selection & folder collapse
+  document.querySelectorAll('.tree-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.tree-row').forEach((r) => r.classList.remove('is-selected'));
+      row.classList.add('is-selected');
+      const branchName = row.dataset.folder;
+      if (branchName) {
+        const branch = document.querySelector(`.tree-children[data-branch="${branchName}"]`);
+        if (branch) {
+          const hidden = branch.style.display === 'none';
+          branch.style.display = hidden ? 'flex' : 'none';
+          const arrow = row.querySelector('.tree-arrow');
+          if (arrow) arrow.innerHTML = hidden ? '&#9662;' : '&#9656;';
+        }
+      }
+    });
+  });
+
+  // Tabs switching in main canvas
+  const TAB_CONTENT = {
+    workflows: `<p class="canvas-hint">Where workflows come together — drop a module or switch tabs to inspect active runs.</p>`,
+    permissions: `
+      <div class="workflow-list">
+        <div class="wf-row"><span>System Management's &middot; Admin</span><span class="wf-status"><span class="wf-dot"></span>Active</span></div>
+        <div class="wf-row"><span>Off Grid Servers &middot; Operator</span><span class="wf-status"><span class="wf-dot"></span>Granted</span></div>
+      </div>`,
+    executions: `
+      <div class="workflow-list">
+        <div class="wf-row"><span>Run #340 &middot; Sync Billing Process</span><span class="wf-status"><span class="wf-dot"></span>+204%</span></div>
+        <div class="wf-row"><span>Run #339 &middot; 2025 Update's Deploy</span><span class="wf-status"><span class="wf-dot"></span>Completed</span></div>
+      </div>`
+  };
+
+  const dropCanvas = document.getElementById('dropCanvas');
+  document.querySelectorAll('.tab-btn').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((t) => t.setAttribute('aria-selected', 'false'));
+      tab.setAttribute('aria-selected', 'true');
+      const corners = `
+        <span class="corner c-tl"></span><span class="corner c-tr"></span>
+        <span class="corner c-bl"></span><span class="corner c-br"></span>`;
+      dropCanvas.innerHTML = corners + (TAB_CONTENT[tab.dataset.tab] || TAB_CONTENT.workflows);
+    });
+  });
+
+  // Document search filter
+  document.getElementById('docSearch')?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#docTree .tree-row').forEach((row) => {
+      row.style.display = !q || row.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
