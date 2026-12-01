@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retro Multi-LCD Handheld Weather &amp; Media Console</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Retro Multi-LCD Handheld Console",
+  "category": "widgets",
+  "themes": ["dark", "retro"],
+  "tags": [
+    "lcd",
+    "casio",
+    "braun",
+    "digital-clock",
+    "weather-station",
+    "spotify",
+    "7-segment",
+    "dot-matrix",
+    "handheld",
+    "skeuomorphic",
+    "monochrome"
+  ],
+  "description": "Braun & Casio-inspired matte-black handheld launcher featuring three recessed reflective monochrome LCD modules (7-segment Clock/Alarm, Weather/Barometer station, and Dot-Matrix Spotify Player) paired with tactile physical push-button rows.",
+  "techniques": [
+    "Authentic reflective monochrome LCD screens with inner bezel shadows and subtle ghost segments",
+    "DSEG7/DSEG14 segmented readouts combined with Silkscreen dot-matrix track display",
+    "Interactive transport keys (Play/Pause, Skip), forecast cycler, and toggleable retro EL backlight"
+  ],
+  "recipe": "Stack three inset reflective grey-sage LCD bezels (#c1cac7) inside a matte charcoal chassis (#1c1e22), separated by beveled mechanical key strips with tactile active press states.",
+  "preview": {
+    "mode": "page",
+    "width": 720,
+    "height": 940
+  }
+}
+</script>
+
+<style>
+  @font-face {
+    font-family: 'DSEG7-Classic';
+    src: url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'DSEG14-Classic';
+    src: url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --stage-bg: #222325;
+    --phone-frame: #090a0c;
+    --chassis: #1e2024;
+    --bezel-outer: #111316;
+    --bezel-rim: #2c2f35;
+
+    --lcd-top: #bcc6c3;
+    --lcd-mid: #cad3d0;
+    --lcd-bot: #b3bdb9;
+    --lcd-ink: #111415;
+    --lcd-ghost: rgba(17, 20, 21, 0.085);
+    --lcd-rule: #181c1d;
+
+    --key-top: #2f333a;
+    --key-bot: #21242a;
+    --key-border: #0e1013;
+    --key-text: #c2c7cf;
+  }
+
+  /* Optional Retro Indigo/Teal EL Backlight Mode */
+  .phone-shell.backlight-on {
+    --lcd-top: #6fe3c8;
+    --lcd-mid: #8ef2da;
+    --lcd-bot: #5cd4b8;
+    --lcd-ink: #07201a;
+    --lcd-ghost: rgba(7, 32, 26, 0.08);
+    --lcd-rule: #0b2b23;
+  }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 35%, #2b2d30 0%, #1d1e20 70%, #141517 100%);
+    font-family: 'Inter', -apple-system, sans-serif;
+    padding: 20px 14px;
+    color: #e2e6ec;
+  }
+
+  /* Smartphone Hardware Bezel */
+  .phone-shell {
+    width: 392px;
+    background: var(--phone-frame);
+    border-radius: 36px;
+    padding: 28px 11px 22px;
+    box-shadow:
+      0 34px 70px rgba(0, 0, 0, 0.72),
+      0 8px 20px rgba(0, 0, 0, 0.55),
+      inset 0 1px 1px rgba(255, 255, 255, 0.14),
+      0 0 0 1px #27292e;
+    position: relative;
+  }
+
+  .phone-screen {
+    background: var(--chassis);
+    border-radius: 14px;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  /* Top Android Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #b4b9c2;
+    letter-spacing: 0.02em;
+  }
+
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sig-dots {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .sig-box {
+    width: 8px;
+    height: 8px;
+    border-radius: 1.5px;
+    border: 1px solid #9ba1ab;
+  }
+  .sig-box.filled {
+    background: #d3d7de;
+    border-color: #d3d7de;
+  }
+
+  /* Recessed LCD Module Housing */
+  .lcd-housing {
+    background: linear-gradient(180deg, #131519 0%, #1c1f24 100%);
+    border-radius: 11px;
+    padding: 7px;
+    border: 1px solid #0b0c0e;
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.85),
+      0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  .lcd-bezel-inner {
+    background: #0d0f12;
+    border-radius: 7px;
+    padding: 4px;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .lcd-glass {
+    background: linear-gradient(180deg, var(--lcd-top) 0%, var(--lcd-mid) 48%, var(--lcd-bot) 100%);
+    border-radius: 4px;
+    padding: 8px 10px;
+    color: var(--lcd-ink);
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.32),
+      inset 0 -1px 3px rgba(255, 255, 255, 0.25);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .phone-shell.backlight-on .lcd-glass {
+    box-shadow:
+      inset 0 2px 10px rgba(0, 0, 0, 0.2),
+      0 0 18px rgba(111, 227, 200, 0.28);
+  }
+
+  /* Subtle LCD polarizer sheen */
+  .lcd-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, transparent 45%);
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     MODULE 1: CLOCK & ALARM LCD
+     ========================================================= */
+  .clock-grid {
+    display: grid;
+    grid-template-columns: 1fr 94px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .clock-main-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .ampm-tag {
+    font-size: 9px;
+    font-weight: 700;
+    margin-top: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .seg-time {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 46px;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: var(--lcd-ink);
+    position: relative;
+  }
+
+  .clock-side {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 4px;
+  }
+
+  .side-top {
+    border-bottom: 1.5px solid var(--lcd-rule);
+    padding-bottom: 4px;
+  }
+
+  .micro-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+
+  .seg-alarm {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 16px;
+    text-align: right;
+    line-height: 1.05;
+  }
+
+  .date-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    text-align: right;
+  }
+
+  .date-col-l {
+    border-right: 1.5px solid var(--lcd-rule);
+    padding-right: 5px;
+  }
+
+  .date-col-r {
+    padding-left: 5px;
+  }
+
+  .seg-date {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 15px;
+    line-height: 1.1;
+  }
+
+  /* =========================================================
+     MODULE 2: WEATHER & BAROMETER LCD
+     ========================================================= */
+  .lcd-bar-hdr {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1.5px solid var(--lcd-rule);
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .lcd-inv-tag {
+    background: var(--lcd-ink);
+    color: var(--lcd-mid);
+    padding: 1.5px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+
+  .hdr-spacer {
+    margin-left: auto;
+  }
+
+  .weather-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .cloud-icon {
+    width: 34px;
+    height: 26px;
+    color: var(--lcd-ink);
+    flex-shrink: 0;
+  }
+
+  .seg-temp {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 36px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: flex-start;
+  }
+
+  .seg-temp .dec {
+    font-size: 25px;
+    align-self: flex-end;
+    margin-bottom: 1px;
+  }
+
+  .seg-temp .deg {
+    font-family: 'Inter', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-left: 1px;
+    line-height: 0.9;
+  }
+
+  .seg-hum {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 36px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: flex-end;
+  }
+
+  .seg-hum .pct {
+    font-family: 'Inter', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    margin-left: 2px;
+    line-height: 1;
+  }
+
+  .weather-bot-split {
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 8px;
+    border-top: 1.5px solid var(--lcd-rule);
+    padding-top: 5px;
+  }
+
+  .pressure-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .wind-box {
+    border-left: 1.5px solid var(--lcd-rule);
+    padding-left: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .sub-hdr {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border-bottom: 1.5px solid var(--lcd-rule);
+    padding-bottom: 3px;
+  }
+
+  .pressure-val-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .unit-box {
+    border: 1px solid var(--lcd-rule);
+    padding: 2px 4px;
+    font-size: 7.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .seg-press {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 23px;
+    line-height: 1;
+  }
+
+  .seg-wind {
+    font-family: 'DSEG14-Classic', 'DSEG7-Classic', monospace;
+    font-size: 23px;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  /* =========================================================
+     MODULE 3: SPOTIFY DOT-MATRIX LCD
+     ========================================================= */
+  .dot-matrix-track {
+    font-family: 'Silkscreen', monospace;
+    font-size: 13.5px;
+    line-height: 1.38;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    min-height: 40px;
+    margin: 4px 0 7px;
+  }
+
+  .media-progress-row {
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 8px;
+    border-top: 1.5px solid var(--lcd-rule);
+    padding-top: 5px;
+  }
+
+  .progress-ticks {
+    height: 14px;
+    display: flex;
+    gap: 1.5px;
+    align-items: stretch;
+    margin-bottom: 5px;
+  }
+
+  .p-tick {
+    flex: 1;
+    background: var(--lcd-ghost);
+  }
+  .p-tick.on {
+    background: var(--lcd-ink);
+  }
+
+  .media-time-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hp-box {
+    width: 34px;
+    height: 24px;
+    border: 1.2px solid var(--lcd-rule);
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+  }
+
+  .seg-media-time {
+    font-family: 'DSEG7-Classic', monospace;
+    font-size: 23px;
+    line-height: 1;
+  }
+
+  .dur-col {
+    border-left: 1.5px solid var(--lcd-rule);
+    padding-left: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .dur-lbl {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border-bottom: 1.5px solid var(--lcd-rule);
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+  }
+
+  /* =========================================================
+     MECHANICAL TACTILE KEY ROWS
+     ========================================================= */
+  .key-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    background: #101215;
+    padding: 3px;
+    border-radius: 7px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  .mech-key {
+    height: 28px;
+    background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%);
+    border: 1px solid var(--key-border);
+    border-radius: 4px;
+    color: var(--key-text);
+    font-family: 'Inter', sans-serif;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.11),
+      0 2px 3px rgba(0, 0, 0, 0.65);
+    transition: transform 0.08s ease, filter 0.12s ease;
+  }
+
+  .mech-key:hover {
+    filter: brightness(1.12);
+    color: #ffffff;
+  }
+
+  .mech-key:active, .mech-key.pressed {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+    filter: brightness(0.92);
+  }
+
+  .dock-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    background: #101215;
+    padding: 3px;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  .dock-key {
+    height: 46px;
+    background: linear-gradient(180deg, #32363e 0%, #202329 100%);
+    border: 1px solid #0d0f12;
+    border-radius: 5px;
+    color: #c7ccd4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 2px 4px rgba(0, 0, 0, 0.7);
+    transition: transform 0.08s ease, filter 0.12s ease;
+  }
+
+  .dock-key:hover {
+    filter: brightness(1.12);
+    color: #ffffff;
+  }
+
+  .dock-key:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+  }
+
+  .dock-key svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Bottom Android Navigation Bar */
+  .nav-footer {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 28px 2px;
+    color: #cfd4dc;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-shell" id="phoneShell">
+  <div class="phone-screen">
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="sig-dots">
+          <span class="sig-box filled"></span>
+          <span class="sig-box filled"></span>
+          <span class="sig-box"></span>
+          <span class="sig-box"></span>
+        </div>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="20" r="1" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="status-right">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="14" rx="2"/>
+          <path d="M8 20h8"/>
+        </svg>
+        <span>28%</span>
+      </div>
+    </div>
+
+    <!-- MODULE 1: CLOCK & ALARM LCD -->
+    <div class="lcd-housing">
+      <div class="lcd-bezel-inner">
+        <div class="lcd-glass">
+          <div class="clock-grid">
+            <div class="clock-main-wrap">
+              <span class="ampm-tag" id="ampmTag">PM</span>
+              <span class="seg-time" id="clockDigits">06:30</span>
+            </div>
+            <div class="clock-side">
+              <div class="side-top">
+                <div class="micro-row">
+                  <span>AM</span>
+                  <span>ALARM</span>
+                </div>
+                <div class="seg-alarm" id="alarmDigits">5:00</div>
+              </div>
+              <div class="date-split">
+                <div class="date-col-l">
+                  <div class="micro-row" style="justify-content:flex-end;">MONTH</div>
+                  <div class="seg-date" id="monthDigit">6</div>
+                </div>
+                <div class="date-col-r">
+                  <div class="micro-row" style="justify-content:flex-end;">DATE</div>
+                  <div class="seg-date" id="dateDigit">30</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2: WEATHER & BAROMETER LCD -->
+    <div class="lcd-housing">
+      <div class="lcd-bezel-inner">
+        <div class="lcd-glass">
+          <div class="lcd-bar-hdr">
+            <span class="lcd-inv-tag">OUT</span>
+            <span>TEMPERATURE</span>
+            <span class="hdr-spacer">HUMIDITY</span>
+          </div>
+
+          <div class="weather-top-row">
+            <svg class="cloud-icon" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 22h17a6 6 0 0 0 1.2-11.88A8 8 0 0 0 12.6 8.2 5.5 5.5 0 0 0 10 22z"/>
+            </svg>
+            <div class="seg-temp">
+              <span id="tempInt">22</span>.<span class="dec" id="tempDec">5</span><span class="deg">°</span>
+            </div>
+            <div class="seg-hum">
+              <span id="humVal">72</span><span class="pct">%</span>
+            </div>
+          </div>
+
+          <div class="weather-bot-split">
+            <div class="pressure-box">
+              <div class="sub-hdr">
+                <span class="lcd-inv-tag">B&amp;W</span>
+                <span>PRESSURE</span>
+              </div>
+              <div class="pressure-val-row">
+                <div class="unit-box">hpa<br>mbar</div>
+                <span class="seg-press" id="pressVal">1015.0</span>
+              </div>
+            </div>
+            <div class="wind-box">
+              <div class="sub-hdr">
+                <span class="lcd-inv-tag">WIND</span>
+                <span>KMH</span>
+              </div>
+              <div class="seg-wind" id="windVal">W18</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY ROW 1 -->
+    <div class="key-strip">
+      <button class="mech-key" id="forecastBtn" type="button" title="Cycle weather station reading">FORECAST</button>
+      <button class="mech-key" id="alarmBtn" type="button" title="Cycle alarm preset">ALARM</button>
+      <button class="mech-key" id="lightBtn" type="button" title="Toggle retro EL backlight">SET / EL</button>
+      <button class="mech-key" id="calBtn" type="button" title="Advance date">CALENDAR</button>
+    </div>
+
+    <!-- MODULE 3: SPOTIFY DOT-MATRIX LCD -->
+    <div class="lcd-housing">
+      <div class="lcd-bezel-inner">
+        <div class="lcd-glass">
+          <div class="lcd-bar-hdr">
+            <span class="lcd-inv-tag">CURRENT SOURCE</span>
+            <span id="sourceTag">SPOTIFY</span>
+          </div>
+
+          <div class="dot-matrix-track" id="trackDisplay">
+            NO SOUND BUT THE WIND<br>EDITORS
+          </div>
+
+          <div class="media-progress-row">
+            <div>
+              <div class="progress-ticks" id="progressTicks"></div>
+              <div class="media-time-row">
+                <div class="hp-box">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M4 14v-2a8 8 0 0 1 16 0v2"/>
+                    <rect x="3" y="14" width="4" height="6" rx="1.5" fill="currentColor"/>
+                    <rect x="17" y="14" width="4" height="6" rx="1.5" fill="currentColor"/>
+                  </svg>
+                </div>
+                <span class="seg-media-time" id="elapsedTime">1:36</span>
+              </div>
+            </div>
+
+            <div class="dur-col">
+              <div class="dur-lbl">DURATION</div>
+              <span class="seg-media-time" id="durationTime">4:27</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY ROW 2: MEDIA TRANSPORT -->
+    <div class="key-strip">
+      <button class="mech-key" id="prevTrackBtn" type="button">BACK/SKIP</button>
+      <button class="mech-key" id="playPauseBtn" type="button">PLAY/PAUSE</button>
+      <button class="mech-key" id="nextTrackBtn" type="button">FWD/SKIP</button>
+      <button class="mech-key" id="sourceBtn" type="button">SPOTIFY</button>
+    </div>
+
+    <!-- KEY ROW 3: APP DOCK -->
+    <div class="dock-strip">
+      <button class="dock-key" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.27.2 2.48.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+        <span>PHONE</span>
+      </button>
+      <button class="dock-key" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2 8 5 8-5H4z"/></svg>
+        <span>MAIL</span>
+      </button>
+      <button class="dock-key" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7l-4 4V6a2 2 0 0 1 2-2zm3 6v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg>
+        <span>SMS</span>
+      </button>
+      <button class="dock-key" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.2 10.4v3.4h4.8c-.2 1.2-1.4 3.5-4.8 3.5-2.9 0-5.2-2.4-5.2-5.3s2.3-5.3 5.2-5.3c1.6 0 2.7.7 3.3 1.3l2.3-2.2C16.3 4.4 14.4 3.5 12.2 3.5 7.5 3.5 3.7 7.3 3.7 12s3.8 8.5 8.5 8.5c4.9 0 8.2-3.5 8.2-8.3 0-.6-.1-1-.2-1.8h-8z"/></svg>
+        <span>GOOGLE</span>
+      </button>
+    </div>
+
+    <!-- Bottom Android Nav -->
+    <div class="nav-footer" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M6 5v14M12 5v14M18 5v14"/>
+      </svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="5" y="5" width="14" height="14" rx="4"/>
+      </svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 5-7 7 7 7"/>
+      </svg>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  const phoneShell = document.getElementById('phoneShell');
+  const ticksEl = document.getElementById('progressTicks');
+  const TOTAL_TICKS = 28;
+  for (let i = 0; i < TOTAL_TICKS; i++) {
+    const t = document.createElement('span');
+    t.className = 'p-tick';
+    ticksEl.appendChild(t);
+  }
+
+  const forecasts = [
+    { ti: '22', td: '5', hum: '72', press: '1015.0', wind: 'W18' },
+    { ti: '19', td: '8', hum: '81', press: '1009.4', wind: 'N24' },
+    { ti: '25', td: '2', hum: '54', press: '1021.2', wind: 'E09' }
+  ];
+  let fIdx = 0;
+
+  const alarms = ['5:00', '6:30', '7:15', '8:00'];
+  let aIdx = 0;
+
+  const tracks = [
+    { title: 'NO SOUND BUT THE WIND', artist: 'EDITORS', cur: 96, dur: 267 },
+    { title: 'NIGHTCALL (ORIGINAL)', artist: 'KAVINSKY', cur: 118, dur: 258 },
+    { title: 'RESONANCE', artist: 'HOME', cur: 74, dur: 212 }
+  ];
+  let tIdx = 0;
+  let playing = true;
+  let elapsed = tracks[0].cur;
+
+  const sources = ['SPOTIFY', 'FLAC DECK', 'FM RADIO'];
+  let sIdx = 0;
+
+  function fmt(sec) {
+    const m = Math.floor(sec / 60);
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function renderMedia() {
+    const tr = tracks[tIdx];
+    document.getElementById('trackDisplay').innerHTML = `${tr.title}<br>${tr.artist}`;
+    document.getElementById('elapsedTime').textContent = fmt(elapsed);
+    document.getElementById('durationTime').textContent = fmt(tr.dur);
+    const lit = Math.round((elapsed / tr.dur) * TOTAL_TICKS);
+    Array.from(ticksEl.children).forEach((el, i) => el.classList.toggle('on', i < lit));
+  }
+
+  document.getElementById('forecastBtn').addEventListener('click', () => {
+    fIdx = (fIdx + 1) % forecasts.length;
+    const f = forecasts[fIdx];
+    document.getElementById('tempInt').textContent = f.ti;
+    document.getElementById('tempDec').textContent = f.td;
+    document.getElementById('humVal').textContent = f.hum;
+    document.getElementById('pressVal').textContent = f.press;
+    document.getElementById('windVal').textContent = f.wind;
+  });
+
+  document.getElementById('alarmBtn').addEventListener('click', () => {
+    aIdx = (aIdx + 1) % alarms.length;
+    document.getElementById('alarmDigits').textContent = alarms[aIdx];
+  });
+
+  document.getElementById('lightBtn').addEventListener('click', () => {
+    phoneShell.classList.toggle('backlight-on');
+  });
+
+  let dayNum = 30;
+  document.getElementById('calBtn').addEventListener('click', () => {
+    dayNum = dayNum >= 31 ? 1 : dayNum + 1;
+    document.getElementById('dateDigit').textContent = String(dayNum);
+  });
+
+  document.getElementById('playPauseBtn').addEventListener('click', (e) => {
+    playing = !playing;
+    e.currentTarget.classList.toggle('pressed', !playing);
+  });
+
+  document.getElementById('nextTrackBtn').addEventListener('click', () => {
+    tIdx = (tIdx + 1) % tracks.length;
+    elapsed = 12;
+    renderMedia();
+  });
+
+  document.getElementById('prevTrackBtn').addEventListener('click', () => {
+    tIdx = (tIdx - 1 + tracks.length) % tracks.length;
+    elapsed = 12;
+    renderMedia();
+  });
+
+  document.getElementById('sourceBtn').addEventListener('click', (e) => {
+    sIdx = (sIdx + 1) % sources.length;
+    document.getElementById('sourceTag').textContent = sources[sIdx];
+    e.currentTarget.textContent = sources[sIdx];
+  });
+
+  renderMedia();
+
+  setInterval(() => {
+    if (!playing) return;
+    elapsed++;
+    if (elapsed >= tracks[tIdx].dur) {
+      tIdx = (tIdx + 1) % tracks.length;
+      elapsed = 0;
+    }
+    renderMedia();
+  }, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>skeuomorphickit 1.0 — Tactile Brushed-Grey Hardware Controls</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Skeuomorphic Kit 1.0 — Tactile Hardware Controls",
+  "category": "forms",
+  "themes": ["light", "retro"],
+  "tags": [
+    "skeuomorphism",
+    "hardware-ui",
+    "knobs",
+    "switches",
+    "toggle",
+    "power-button",
+    "transport-controls",
+    "d-pad",
+    "cyan-led",
+    "tactile"
+  ],
+  "description": "Studio-lit matte-grey skeuomorphic hardware control board featuring backlit cyan ON/OFF capsule toggles, rocker switches, a halo-lit master rotary dial with perforated LED grille, 4-way joystick dimple, red power button, mono/stereo indicator pod, vertical push pills, 6-key tape transport deck, and a min-max gain potentiometer.",
+  "techniques": [
+    "Soft studio radial lighting behind a matte-black collared white rotary dial",
+    "Draggable rotary potentiometers synced to a 3-row perforated acoustic/LED dot matrix",
+    "Concave metallic push-buttons, red power latch, and interactive mono/stereo selector with cyan micro-LEDs"
+  ],
+  "recipe": "Use a neutral mid-grey matte plate (#adadad) so both soft white top highlights and deep bottom contact shadows carve crisp 3D depth across switches, dials, and concave deck keys.",
+  "preview": {
+    "mode": "page",
+    "width": 880,
+    "height": 1060
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --plate-bg: #adadad;
+    --plate-edge: #9b9b9b;
+    --ink-dark: #383838;
+    --ink-muted: #4f4f4f;
+    --cyan: #2cf6db;
+    --cyan-glow: rgba(44, 246, 219, 0.85);
+    --red-top: #dc2626;
+    --red-bot: #991b1b;
+    --power-on: 1;
+  }
+
+  body.powered-off {
+    --power-on: 0.08;
+  }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #9e9e9e;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 24px 16px;
+    color: var(--ink-dark);
+  }
+
+  /* Main Matte Grey Studio Board */
+  .kit-board {
+    width: 680px;
+    background: var(--plate-bg);
+    padding: 48px 56px 44px;
+    border-radius: 4px;
+    box-shadow:
+      0 28px 65px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    position: relative;
+  }
+
+  /* Header */
+  .kit-header {
+    text-align: center;
+    padding-bottom: 24px;
+    margin-bottom: 44px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    color: #3a3a3a;
+  }
+  .kit-header span { font-weight: 300; }
+  .kit-header strong { font-weight: 700; }
+
+  /* 3-Column Master Grid */
+  .kit-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr 164px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* =========================================================
+     SHARED LED DOTS
+     ========================================================= */
+  .led-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3d4042;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .led-dot.lit {
+    background: var(--cyan);
+    opacity: var(--power-on);
+    box-shadow:
+      0 0 8px var(--cyan-glow),
+      0 0 16px rgba(44, 246, 219, 0.45);
+  }
+
+  /* =========================================================
+     LEFT COLUMN: CAPSULE TOGGLES & ROCKERS
+     ========================================================= */
+  .switches-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 6px;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Pill Capsule Toggle (ON / OFF) */
+  .capsule-toggle {
+    width: 104px;
+    height: 44px;
+    border-radius: 999px;
+    padding: 4px;
+    background: linear-gradient(180deg, #8b8b8b 0%, #c4c4c4 100%);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.35),
+      0 1px 0 rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .capsule-track {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3b3e40 0%, #5a5e61 100%);
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.7);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 13px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .cap-txt-on {
+    color: var(--cyan);
+    opacity: var(--power-on);
+    text-shadow: 0 0 8px var(--cyan-glow);
+    margin-left: auto;
+    transition: opacity 0.2s ease;
+  }
+
+  .cap-txt-off {
+    color: #1f2123;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.16);
+    margin-right: auto;
+    transition: opacity 0.2s ease;
+  }
+
+  .capsule-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #ffffff 0%, #dcdcdc 58%, #9e9e9e 100%);
+    box-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.55),
+      inset 0 1px 1px #ffffff;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .capsule-toggle[data-state="off"] .capsule-thumb {
+    transform: translateX(58px);
+  }
+  .capsule-toggle[data-state="on"] .cap-txt-off { display: none; }
+  .capsule-toggle[data-state="off"] .cap-txt-on { display: none; }
+
+  /* White Concave Rocker Switch */
+  .rocker-toggle {
+    width: 104px;
+    height: 44px;
+    border-radius: 999px;
+    padding: 5px;
+    background: linear-gradient(180deg, #777777 0%, #c9c9c9 100%);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.42),
+      0 1px 0 rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+  }
+
+  .rocker-cap {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f7f7f7 0%, #d8d8d8 48%, #c7c7c7 52%, #e6e6e6 100%);
+    box-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.4),
+      inset 0 1px 1px #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 14px;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3d3d3d;
+    transition: background 0.2s ease, transform 0.12s ease;
+  }
+
+  .rocker-cap::before {
+    content: "";
+    width: 1.5px;
+    height: 16px;
+    background: rgba(0, 0, 0, 0.22);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .rocker-toggle[data-state="off"] .rocker-cap {
+    background: linear-gradient(90deg, #d8d8d8 0%, #c6c6c6 48%, #dfdfdf 52%, #f4f4f4 100%);
+  }
+
+  /* =========================================================
+     CENTER-TOP: HALO MASTER DIAL + PERFORATED LED MATRIX
+     ========================================================= */
+  .center-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+  }
+
+  .master-dial-halo {
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.28) 46%, transparent 72%);
+    display: grid;
+    place-items: center;
+    margin-top: -16px;
+  }
+
+  .master-dial-collar {
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #1b1b1b 0%, #0d0d0d 100%);
+    padding: 8px;
+    box-shadow:
+      0 14px 26px rgba(0, 0, 0, 0.45),
+      0 4px 10px rgba(0, 0, 0, 0.35);
+    cursor: ns-resize;
+  }
+
+  .master-dial-face {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 62%, #ffffff 0%, #e4e4e4 62%, #cfcfcf 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.22), inset 0 -2px 4px #ffffff;
+    position: relative;
+    transform: rotate(var(--rot, 0deg));
+  }
+
+  .master-dial-face::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3.5px;
+    height: 12px;
+    border-radius: 2px;
+    background: #555555;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 3-Row Perforated Speaker / Cyan LED Grille */
+  .led-grille {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: -14px;
+  }
+
+  .grille-row {
+    display: flex;
+    gap: 5px;
+  }
+
+  .g-hole {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #3d3e40;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 0.5px 0 rgba(255, 255, 255, 0.35);
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .g-hole.lit {
+    background: var(--cyan);
+    opacity: var(--power-on);
+    box-shadow: 0 0 7px var(--cyan-glow), 0 0 12px rgba(44, 246, 219, 0.5);
+  }
+
+  /* =========================================================
+     RIGHT COLUMN: D-PAD, VENTS, RED POWER, MIN-MAX KNOB
+     ========================================================= */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding-top: 8px;
+  }
+
+  /* 4-Way Joystick Dimple */
+  .dpad-wrap {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    display: grid;
+    place-items: center;
+  }
+
+  .dpad-ring {
+    width: 106px;
+    height: 106px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #8c8c8c 0%, #dadada 100%);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.5);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .dpad-dome {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 20%, #e0e0e0 0%, #5c5e60 44%, #181a1b 82%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+    display: grid;
+    place-items: center;
+    transition: transform 0.18s ease;
+  }
+
+  .dpad-dimple {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 65%, #303234 0%, #141516 75%);
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85);
+  }
+
+  .dpad-tri {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: var(--power-on);
+    filter: drop-shadow(0 0 5px var(--cyan-glow));
+    cursor: pointer;
+  }
+  .dpad-tri.up    { top: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid var(--cyan); }
+  .dpad-tri.down  { bottom: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--cyan); }
+  .dpad-tri.left  { left: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 7px solid var(--cyan); }
+  .dpad-tri.right { right: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid var(--cyan); }
+
+  /* 7-Hole Hex Acoustic Vent */
+  .hex-vent {
+    display: grid;
+    grid-template-columns: repeat(3, 5px);
+    gap: 4px;
+    justify-items: center;
+    opacity: 0.78;
+  }
+
+  .hex-vent span {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: #333537;
+    box-shadow: inset 0 1px 1px #000, 0 0.5px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  /* Red Power Push Button */
+  .power-well {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #8b8b8b 0%, #dcdcdc 100%);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.5);
+    display: grid;
+    place-items: center;
+  }
+
+  .power-bezel {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #141516;
+    padding: 5px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.42);
+    cursor: pointer;
+    border: none;
+    outline: none;
+  }
+
+  .power-cap {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #ef3030 0%, #c81b1b 58%, #8f1111 100%);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 180, 180, 0.45),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+    display: grid;
+    place-items: center;
+    color: #260404;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+
+  .power-bezel:active .power-cap {
+    transform: scale(0.95);
+    filter: brightness(0.9);
+  }
+
+  /* Min-Max Dark Rotary Potentiometer */
+  .minmax-wrap {
+    position: relative;
+    width: 136px;
+    height: 126px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .minmax-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0, 0, 0, 0.25);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  .minmax-knob {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #545659 0%, #2b2d2f 65%, #191a1c 100%);
+    border: 3px solid #1c1d1f;
+    box-shadow:
+      0 12px 22px rgba(0, 0, 0, 0.5),
+      inset 0 2px 2px rgba(255, 255, 255, 0.22);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(var(--rot, 0deg));
+  }
+
+  .minmax-knob::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3.5px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--cyan);
+    opacity: var(--power-on);
+    box-shadow: 0 0 8px var(--cyan-glow);
+  }
+
+  .minmax-labels {
+    position: absolute;
+    bottom: 2px;
+    left: -2px;
+    right: -2px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #3a3a3a;
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     LOWER LEFT & CENTER CONTROLS (4 KNOBS, MONO/STEREO, PILLS, DECK)
+     ========================================================= */
+  .lower-left-area {
+    grid-column: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: -195px;
+  }
+
+  /* Row of 4 Circular Knobs / Buttons */
+  .four-round-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+  }
+
+  .round-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-knob-dark {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #57595c 0%, #2c2e30 100%);
+    border: 4px solid #8a8a8a;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(var(--rot, 0deg));
+  }
+  .mini-knob-dark::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--cyan);
+    opacity: var(--power-on);
+    box-shadow: 0 0 7px var(--cyan-glow);
+  }
+
+  .mini-knob-light {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 65%, #e5e5e5 0%, #b4b4b4 65%, #8a8a8a 100%);
+    border: 4px solid #8a8a8a;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(0, 0, 0, 0.25);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(var(--rot, 0deg));
+  }
+  .mini-knob-light::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2.5px;
+    height: 9px;
+    border-radius: 2px;
+    background: #333;
+  }
+
+  .concave-circle-btn {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    padding: 5px;
+    background: linear-gradient(180deg, #7f7f7f 0%, #d4d4d4 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    border: none;
+  }
+
+  .concave-circle-btn span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 65%, #e8e8e8 0%, #b5b5b5 62%, #8e8e8e 100%);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(255, 255, 255, 0.6);
+    transition: transform 0.1s ease;
+  }
+  .concave-circle-btn:active span { transform: scale(0.95); }
+
+  /* Middle Row: Mono/Stereo Pod + 2 Vertical Pills */
+  .mid-split-row {
+    display: flex;
+    align-items: center;
+    gap: 54px;
+  }
+
+  .mono-stereo-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mono-stereo-frame {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: #232527;
+    border-radius: 7px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .ms-cell {
+    width: 54px;
+    height: 46px;
+    border-radius: 4px;
+    background: radial-gradient(circle at 50% 55%, #7b7d80 0%, #4e5053 75%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border: none;
+  }
+
+  .ms-led {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #2d2f31;
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8);
+    transition: all 0.2s ease;
+  }
+
+  .ms-cell.active .ms-led {
+    background: var(--cyan);
+    opacity: var(--power-on);
+    box-shadow: 0 0 12px var(--cyan-glow), 0 0 22px rgba(44, 246, 219, 0.55);
+  }
+
+  .ms-labels {
+    display: flex;
+    justify-content: space-around;
+    font-size: 10.5px;
+    color: #444;
+  }
+
+  .vertical-pills-pair {
+    display: flex;
+    gap: 28px;
+  }
+
+  .v-pill-btn {
+    width: 50px;
+    height: 72px;
+    border-radius: 999px;
+    padding: 5px;
+    background: linear-gradient(180deg, #7e7e7e 0%, #d4d4d4 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 14px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    border: none;
+  }
+
+  .v-pill-btn span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #a2a2a2 0%, #dedede 65%, #ececec 100%);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.6);
+    transition: transform 0.1s ease;
+  }
+  .v-pill-btn:active span { transform: scale(0.95); }
+
+  /* 6-Key Mechanical Tape Transport Deck */
+  .deck-transport-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 342px;
+  }
+
+  .deck-frame {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    padding: 3px;
+    background: #1e2022;
+    border-radius: 8px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .deck-btn {
+    height: 50px;
+    border-radius: 5px;
+    border: none;
+    background: linear-gradient(180deg, #c2c2c2 0%, #9c9c9c 100%);
+    padding: 4px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: transform 0.08s ease, filter 0.1s ease;
+  }
+
+  .deck-btn span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 65%, #dcdcdc 0%, #a5a5a5 75%);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
+  }
+
+  .deck-btn.active {
+    filter: brightness(0.92);
+    transform: translateY(1px);
+  }
+
+  .deck-btn.is-rec {
+    background: linear-gradient(180deg, #d92d2d 0%, #a61b1b 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 175, 175, 0.55);
+  }
+
+  .deck-btn.is-rec span {
+    background: radial-gradient(circle at 50% 65%, #e53935 0%, #9e1515 78%);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .deck-icons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    text-align: center;
+    font-size: 10px;
+    color: #363636;
+  }
+
+  .deck-icons .rec-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c81e1e;
+  }
+</style>
+</head>
+<body>
+
+<main class="kit-board">
+  <header class="kit-header">
+    <span>skeuomorphic</span><strong>kit 1.0</strong>
+  </header>
+
+  <div class="kit-grid">
+    <!-- COLUMN 1: CAPSULE TOGGLES & ROCKERS -->
+    <div class="switches-col">
+      <div class="switch-row">
+        <div class="capsule-toggle" data-state="on" role="switch" aria-checked="true" tabindex="0">
+          <div class="capsule-track">
+            <span class="cap-txt-off">OFF</span>
+            <span class="cap-txt-on">ON</span>
+            <div class="capsule-thumb"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="capsule-toggle" data-state="off" role="switch" aria-checked="false" tabindex="0">
+          <div class="capsule-track">
+            <span class="cap-txt-off">OFF</span>
+            <span class="cap-txt-on">ON</span>
+            <div class="capsule-thumb"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="rocker-toggle" data-state="on" role="switch" aria-checked="true" tabindex="0">
+          <div class="rocker-cap">ON</div>
+        </div>
+        <span class="led-dot lit"></span>
+      </div>
+
+      <div class="switch-row">
+        <div class="rocker-toggle" data-state="off" role="switch" aria-checked="false" tabindex="0">
+          <div class="rocker-cap">ON</div>
+        </div>
+        <span class="led-dot"></span>
+      </div>
+    </div>
+
+    <!-- COLUMN 2: MASTER HALO DIAL + PERFORATED LED MATRIX -->
+    <div class="center-stage">
+      <div class="master-dial-halo">
+        <div class="master-dial-collar" data-knob="master" title="Drag vertically to rotate">
+          <div class="master-dial-face" style="--rot: 0deg;"></div>
+        </div>
+      </div>
+
+      <div class="led-grille" id="ledGrille"></div>
+    </div>
+
+    <!-- COLUMN 3: D-PAD, VENTS, RED POWER, MIN-MAX POT -->
+    <div class="right-col">
+      <div class="dpad-wrap" id="dpadWrap">
+        <span class="dpad-tri up" data-dir="0,-5"></span>
+        <span class="dpad-tri down" data-dir="0,5"></span>
+        <span class="dpad-tri left" data-dir="-5,0"></span>
+        <span class="dpad-tri right" data-dir="5,0"></span>
+        <div class="dpad-ring">
+          <div class="dpad-dome" id="dpadDome">
+            <div class="dpad-dimple"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hex-vent" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+
+      <div class="power-well">
+        <button class="power-bezel" id="powerBtn" type="button" title="Toggle board power">
+          <div class="power-cap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 3v8"/>
+              <path d="M6.34 6.34a8 8 0 1 0 11.32 0"/>
+            </svg>
+          </div>
+        </button>
+      </div>
+
+      <div class="hex-vent" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+
+      <div class="minmax-wrap">
+        <div class="minmax-ring">
+          <div class="minmax-knob" data-knob="gain" style="--rot: 0deg;" title="Drag vertically to adjust"></div>
+        </div>
+        <div class="minmax-labels">
+          <span>min</span>
+          <span>max</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOWER LEFT & CENTER CONTROLS -->
+    <div class="lower-left-area">
+      <!-- 4 Circular Knobs / Buttons -->
+      <div class="four-round-row">
+        <div class="round-unit">
+          <div class="mini-knob-dark" data-knob="tone" style="--rot: 0deg;" title="Drag to rotate"></div>
+        </div>
+        <div class="round-unit">
+          <div class="mini-knob-light" data-knob="pan" style="--rot: 0deg;" title="Drag to rotate"></div>
+        </div>
+        <div class="round-unit">
+          <span class="led-dot"></span>
+          <button class="concave-circle-btn" type="button" data-led-toggle><span></span></button>
+        </div>
+        <div class="round-unit">
+          <span class="led-dot lit"></span>
+          <button class="concave-circle-btn" type="button" data-led-toggle><span></span></button>
+        </div>
+      </div>
+
+      <!-- Mono/Stereo + 2 Vertical Pill Buttons -->
+      <div class="mid-split-row">
+        <div class="mono-stereo-block">
+          <div class="mono-stereo-frame">
+            <button class="ms-cell active" type="button" data-ms="mono" aria-label="Mono"><span class="ms-led"></span></button>
+            <button class="ms-cell" type="button" data-ms="stereo" aria-label="Stereo"><span class="ms-led"></span></button>
+          </div>
+          <div class="ms-labels">
+            <span>mono</span>
+            <span>stereo</span>
+          </div>
+        </div>
+
+        <div class="vertical-pills-pair">
+          <div class="round-unit">
+            <span class="led-dot"></span>
+            <button class="v-pill-btn" type="button" data-led-toggle><span></span></button>
+          </div>
+          <div class="round-unit">
+            <span class="led-dot lit"></span>
+            <button class="v-pill-btn" type="button" data-led-toggle><span></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Key Tape Transport Deck -->
+      <div class="deck-transport-wrap">
+        <div class="deck-frame" id="deckFrame">
+          <button class="deck-btn" type="button" aria-label="Pause"><span></span></button>
+          <button class="deck-btn active" type="button" aria-label="Play"><span></span></button>
+          <button class="deck-btn" type="button" aria-label="Rewind"><span></span></button>
+          <button class="deck-btn" type="button" aria-label="Fast Forward"><span></span></button>
+          <button class="deck-btn" type="button" aria-label="Stop"><span></span></button>
+          <button class="deck-btn is-rec" type="button" aria-label="Record"><span></span></button>
+        </div>
+        <div class="deck-icons" aria-hidden="true">
+          <span>❚❚</span>
+          <span>▶</span>
+          <span>◀◀</span>
+          <span>▶▶</span>
+          <span>■</span>
+          <span><i class="rec-dot"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  // 1. Build 3-row Perforated LED Grille (16, 17, 16 holes)
+  const grille = document.getElementById('ledGrille');
+  const rowCounts = [16, 17, 16];
+  const rows = rowCounts.map(count => {
+    const r = document.createElement('div');
+    r.className = 'grille-row';
+    for (let i = 0; i < count; i++) {
+      const h = document.createElement('span');
+      h.className = 'g-hole';
+      r.appendChild(h);
+    }
+    grille.appendChild(r);
+    return Array.from(r.children);
+  });
+
+  function updateGrilleGlow(edgeCount = 2) {
+    rows.forEach(holes => {
+      const n = holes.length;
+      holes.forEach((h, i) => {
+        const isEdge = i < edgeCount || i >= n - edgeCount;
+        h.classList.toggle('lit', isEdge);
+      });
+    });
+  }
+  updateGrilleGlow(2);
+
+  // 2. Capsule & Rocker Switches
+  document.querySelectorAll('.capsule-toggle').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const next = sw.dataset.state === 'on' ? 'off' : 'on';
+      sw.dataset.state = next;
+      sw.setAttribute('aria-checked', String(next === 'on'));
+    });
+  });
+
+  document.querySelectorAll('.rocker-toggle').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const next = sw.dataset.state === 'on' ? 'off' : 'on';
+      sw.dataset.state = next;
+      sw.setAttribute('aria-checked', String(next === 'on'));
+      const led = sw.parentElement.querySelector('.led-dot');
+      if (led) led.classList.toggle('lit', next === 'on');
+    });
+  });
+
+  // 3. LED Toggle Push Buttons (Circles & Vertical Pills)
+  document.querySelectorAll('[data-led-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const led = btn.parentElement.querySelector('.led-dot');
+      if (led) led.classList.toggle('lit');
+    });
+  });
+
+  // 4. Mono / Stereo Selector
+  const msCells = document.querySelectorAll('.ms-cell');
+  msCells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      msCells.forEach(c => c.classList.remove('active'));
+      cell.classList.add('active');
+    });
+  });
+
+  // 5. Transport Deck Keys
+  const deckBtns = document.querySelectorAll('#deckFrame .deck-btn');
+  deckBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      deckBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // 6. Red Power Toggle
+  document.getElementById('powerBtn').addEventListener('click', () => {
+    document.body.classList.toggle('powered-off');
+  });
+
+  // 7. 4-Way D-Pad Nudge
+  const dpadDome = document.getElementById('dpadDome');
+  document.querySelectorAll('.dpad-tri').forEach(tri => {
+    tri.addEventListener('pointerdown', () => {
+      const [dx, dy] = tri.dataset.dir.split(',').map(Number);
+      dpadDome.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    const reset = () => { dpadDome.style.transform = ''; };
+    tri.addEventListener('pointerup', reset);
+    tri.addEventListener('pointerleave', reset);
+  });
+
+  // 8. Draggable Rotary Knobs
+  document.querySelectorAll('[data-knob]').forEach(el => {
+    const target = el.classList.contains('master-dial-collar') ? el.querySelector('.master-dial-face') : el;
+    let dragging = false;
+    let startY = 0;
+    let rot = 0;
+
+    el.addEventListener('pointerdown', e => {
+      dragging = true;
+      startY = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = startY - e.clientY;
+      startY = e.clientY;
+      rot = Math.max(-135, Math.min(135, rot + dy * 1.6));
+      target.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+      if (el.dataset.knob === 'master') {
+        const lvl = Math.round(((rot + 135) / 270) * 6) + 1;
+        updateGrilleGlow(lvl);
+      }
+    });
+
+    const stop = () => { dragging = false; };
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+  });
+})();
+</script>
+</body>
+</html>

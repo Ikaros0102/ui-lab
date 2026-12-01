@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-30T13:15:43.411Z",
- "count": 96,
+ "generated": "2026-12-01T21:42:19.578Z",
+ "count": 98,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -1024,6 +1024,41 @@
     "mode": "page",
     "width": 1200,
     "height": 860
+   },
+   "hasJs": true
+  },
+  {
+   "id": "skeuomorphic-hardware-kit",
+   "path": "components/forms/skeuomorphic-hardware-kit.html",
+   "title": "Skeuomorphic Kit 1.0 — Tactile Hardware Controls",
+   "category": "forms",
+   "themes": [
+    "light",
+    "retro"
+   ],
+   "tags": [
+    "skeuomorphism",
+    "hardware-ui",
+    "knobs",
+    "switches",
+    "toggle",
+    "power-button",
+    "transport-controls",
+    "d-pad",
+    "cyan-led",
+    "tactile"
+   ],
+   "description": "Studio-lit matte-grey skeuomorphic hardware control board featuring backlit cyan ON/OFF capsule toggles, rocker switches, a halo-lit master rotary dial with perforated LED grille, 4-way joystick dimple, red power button, mono/stereo indicator pod, vertical push pills, 6-key tape transport deck, and a min-max gain potentiometer.",
+   "techniques": [
+    "Soft studio radial lighting behind a matte-black collared white rotary dial",
+    "Draggable rotary potentiometers synced to a 3-row perforated acoustic/LED dot matrix",
+    "Concave metallic push-buttons, red power latch, and interactive mono/stereo selector with cyan micro-LEDs"
+   ],
+   "recipe": "Use a neutral mid-grey matte plate (#adadad) so both soft white top highlights and deep bottom contact shadows carve crisp 3D depth across switches, dials, and concave deck keys.",
+   "preview": {
+    "mode": "page",
+    "width": 880,
+    "height": 1060
    },
    "hasJs": true
   },
@@ -3043,6 +3078,42 @@
     "mode": "page",
     "width": 1000,
     "height": 1780
+   },
+   "hasJs": true
+  },
+  {
+   "id": "retro-lcd-phone-console",
+   "path": "components/widgets/retro-lcd-phone-console.html",
+   "title": "Retro Multi-LCD Handheld Console",
+   "category": "widgets",
+   "themes": [
+    "dark",
+    "retro"
+   ],
+   "tags": [
+    "lcd",
+    "casio",
+    "braun",
+    "digital-clock",
+    "weather-station",
+    "spotify",
+    "7-segment",
+    "dot-matrix",
+    "handheld",
+    "skeuomorphic",
+    "monochrome"
+   ],
+   "description": "Braun & Casio-inspired matte-black handheld launcher featuring three recessed reflective monochrome LCD modules (7-segment Clock/Alarm, Weather/Barometer station, and Dot-Matrix Spotify Player) paired with tactile physical push-button rows.",
+   "techniques": [
+    "Authentic reflective monochrome LCD screens with inner bezel shadows and subtle ghost segments",
+    "DSEG7/DSEG14 segmented readouts combined with Silkscreen dot-matrix track display",
+    "Interactive transport keys (Play/Pause, Skip), forecast cycler, and toggleable retro EL backlight"
+   ],
+   "recipe": "Stack three inset reflective grey-sage LCD bezels (#c1cac7) inside a matte charcoal chassis (#1c1e22), separated by beveled mechanical key strips with tactile active press states.",
+   "preview": {
+    "mode": "page",
+    "width": 720,
+    "height": 940
    },
    "hasJs": true
   },
