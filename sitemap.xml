@@ -391,7 +391,25 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ikaros0102.github.io/ui-lab/components/widgets/astral-neon-audio-deck.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ikaros0102.github.io/ui-lab/components/widgets/aviation-gauge-phone-hud.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ikaros0102.github.io/ui-lab/components/widgets/bas-relief-alpine-diorama.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ikaros0102.github.io/ui-lab/components/widgets/bassmaker-vst-plugin.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

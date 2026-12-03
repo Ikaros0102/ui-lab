@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-01T21:42:19.578Z",
- "count": 98,
+ "generated": "2026-12-01T21:58:20.007Z",
+ "count": 101,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -1934,6 +1934,76 @@
    "hasJs": true
   },
   {
+   "id": "astral-neon-audio-deck",
+   "path": "components/widgets/astral-neon-audio-deck.html",
+   "title": "ASTRAL — Dark Neumorphic Neon Audio Deck",
+   "category": "widgets",
+   "themes": [
+    "dark",
+    "retro",
+    "mesh"
+   ],
+   "tags": [
+    "neumorphism",
+    "dark-ui",
+    "neon-magenta",
+    "audio-mixer",
+    "faders",
+    "rotary-knob",
+    "waveform",
+    "toggles",
+    "equalizer",
+    "synthwave"
+   ],
+   "description": "Dark neumorphic mobile audio console featuring preset mode tabs (VOCALS, BAZZ, SMOOTH, LOW END), a neon-ringed master rotary dial, grooved magenta/coral ON/OFF toggle switches, an animated gradient waveform visualizer, three draggable glowing dB faders (VOLUME, TREBLE, ECHO), and a glowing power panel.",
+   "techniques": [
+    "Soft dark neumorphic relief paired with multi-stop violet-to-coral neon edge bloom",
+    "Draggable neon-ring master dial with glowing curved arc indicator and synced horizontal slider",
+    "Interactive 3-band glowing vertical faders (VOLUME, TREBLE, ECHO) and live animated Canvas audio bars"
+   ],
+   "recipe": "Combine matte obsidian surfaces (#212126) with dual-directional neumorphic shadows and vivid violet-magenta-coral gradients (#b948f5 → #ff6c85) for recessed glowing tracks and active controls.",
+   "preview": {
+    "mode": "page",
+    "width": 720,
+    "height": 1060
+   },
+   "hasJs": true
+  },
+  {
+   "id": "aviation-gauge-phone-hud",
+   "path": "components/widgets/aviation-gauge-phone-hud.html",
+   "title": "Aviation Gauge & Mint-EL Phone Console",
+   "category": "widgets",
+   "themes": [
+    "dark",
+    "retro"
+   ],
+   "tags": [
+    "aviation",
+    "gauges",
+    "lcd",
+    "mint-backlight",
+    "mp3-player",
+    "skeuomorphic",
+    "handheld",
+    "7-segment",
+    "hardware-ui"
+   ],
+   "description": "Matte-black tactical handheld console featuring dual bolted analog cockpit gauges (TEMP 22° and BAT 66), a glowing mint-EL backlit 7-segment clock & weather LCD, an integrated MP3 player module with tactile power button, and a 4-key physical dock.",
+   "techniques": [
+    "SVG bolted analog instrument bezels with curved tick scales, needles, and backlit pill readouts",
+    "Phosphor mint-green electroluminescent LCD screens with toggleable global power latch",
+    "Interactive MP3 volume, track skipping, live progress ticks, and power-off dimming"
+   ],
+   "recipe": "Combine two 4-screw aviation dial bezels above two mint-green EL LCD windows (#9be3be) inside a matte charcoal phone chassis with beveled transport and dock keys.",
+   "preview": {
+    "mode": "page",
+    "width": 700,
+    "height": 920
+   },
+   "hasJs": true
+  },
+  {
    "id": "bas-relief-alpine-diorama",
    "path": "components/widgets/bas-relief-alpine-diorama.html",
    "title": "Bas-Relief Alpine Diorama & Sunset Slate UI",
@@ -1968,6 +2038,41 @@
     "mode": "page",
     "width": 1320,
     "height": 1280
+   },
+   "hasJs": true
+  },
+  {
+   "id": "bassmaker-vst-plugin",
+   "path": "components/widgets/bassmaker-vst-plugin.html",
+   "title": "BASSMAKER — Sub-Bass VST Audio Plugin",
+   "category": "widgets",
+   "themes": [
+    "dark",
+    "mesh"
+   ],
+   "tags": [
+    "vst",
+    "audio-plugin",
+    "equalizer",
+    "spectrum-analyzer",
+    "knobs",
+    "faders",
+    "sub-bass",
+    "tube-saturation",
+    "canvas",
+    "music-production"
+   ],
+   "description": "Studio-grade sub-bass audio plugin UI featuring a live dual-bell frequency spectrum canvas (SUB 1 blue-violet & SUB 2 coral-orange curves), draggable rotary gain & frequency controls, a glowing vacuum-tube tone saturator, a live purple limiter waveform screen, HP/LP filter curve, and IN/OUT level faders.",
+   "techniques": [
+    "HTML5 Canvas real-time FFT silhouette layered beneath additive blue-violet and coral-orange parametric bell curves",
+    "Draggable hardware rotary knobs with color-coded needles and live Hz readout screens",
+    "Animated vacuum-tube filament glow and real-time purple dynamics stabilizer waveform"
+   ],
+   "recipe": "Frame a dark glass Canvas analyzer inside a rounded anodized slate-graphite chassis (#282c37), pairing modular soft-beveled sub-cards with interactive rotary pots and preset switching.",
+   "preview": {
+    "mode": "page",
+    "width": 1120,
+    "height": 760
    },
    "hasJs": true
   },

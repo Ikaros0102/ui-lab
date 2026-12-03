@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BASSMAKER — Sub-Bass Audio VST Plugin Interface</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "BASSMAKER — Sub-Bass VST Audio Plugin",
+  "category": "widgets",
+  "themes": ["dark", "mesh"],
+  "tags": [
+    "vst",
+    "audio-plugin",
+    "equalizer",
+    "spectrum-analyzer",
+    "knobs",
+    "faders",
+    "sub-bass",
+    "tube-saturation",
+    "canvas",
+    "music-production"
+  ],
+  "description": "Studio-grade sub-bass audio plugin UI featuring a live dual-bell frequency spectrum canvas (SUB 1 blue-violet & SUB 2 coral-orange curves), draggable rotary gain & frequency controls, a glowing vacuum-tube tone saturator, a live purple limiter waveform screen, HP/LP filter curve, and IN/OUT level faders.",
+  "techniques": [
+    "HTML5 Canvas real-time FFT silhouette layered beneath additive blue-violet and coral-orange parametric bell curves",
+    "Draggable hardware rotary knobs with color-coded needles and live Hz readout screens",
+    "Animated vacuum-tube filament glow and real-time purple dynamics stabilizer waveform"
+  ],
+  "recipe": "Frame a dark glass Canvas analyzer inside a rounded anodized slate-graphite chassis (#282c37), pairing modular soft-beveled sub-cards with interactive rotary pots and preset switching.",
+  "preview": {
+    "mode": "page",
+    "width": 1120,
+    "height": 760
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --stage-top: #373c4d;
+    --stage-bot: #202430;
+    --chassis-top: #343947;
+    --chassis-bot: #232732;
+    --card-top: #323745;
+    --card-bot: #262a35;
+    --screen-bg: #0c0e14;
+    --text-main: #d8dee9;
+    --text-muted: #7c8599;
+    --sub1: #60a5fa;
+    --sub2: #fb923c;
+    --stab: #a855f7;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 25%, var(--stage-top) 0%, var(--stage-bot) 85%);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, sans-serif;
+    padding: 24px 16px;
+    overflow-x: hidden;
+  }
+
+  /* Top Studio Header Strip */
+  .top-bar {
+    width: 100%;
+    max-width: 920px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 18px;
+    color: #9ba3b8;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+
+  .brand-word {
+    font-weight: 600;
+    color: #8f97ad;
+  }
+
+  .preset-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preset-pill {
+    height: 30px;
+    min-width: 300px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(20, 23, 32, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .preset-pill:hover { border-color: rgba(255, 255, 255, 0.32); }
+
+  .circle-icon-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: none;
+    color: #9ba3b8;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .circle-icon-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+
+  /* Main VST Hardware Unit */
+  .vst-chassis {
+    width: 100%;
+    max-width: 920px;
+    background: linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-bot) 100%);
+    border-radius: 26px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 34px 75px rgba(0, 0, 0, 0.65),
+      0 8px 20px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: opacity 0.25s ease;
+  }
+
+  .vst-chassis.bypassed .analyzer-wrap canvas,
+  .vst-chassis.bypassed .stab-canvas {
+    opacity: 0.25;
+  }
+
+  /* Top Spectrum Analyzer Screen */
+  .analyzer-wrap {
+    position: relative;
+    height: 240px;
+    background: linear-gradient(180deg, #0b0d12 0%, #10131b 100%);
+    border-radius: 16px;
+    border: 1.5px solid #161922;
+    box-shadow:
+      inset 0 6px 18px rgba(0, 0, 0, 0.85),
+      0 1px 0 rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .freq-axis {
+    position: absolute;
+    top: 10px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: rgba(148, 163, 184, 0.45);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .analyzer-logo {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(148, 163, 184, 0.34);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .logo-colon {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .logo-colon i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    display: block;
+  }
+  .logo-colon i:first-child { background: var(--sub1); box-shadow: 0 0 6px var(--sub1); }
+  .logo-colon i:last-child  { background: var(--sub2); box-shadow: 0 0 6px var(--sub2); }
+
+  #spectrumCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Lower Modular Controls Deck */
+  .controls-deck {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 176px 176px 36px;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  /* Vertical Side Faders (IN & OUT) */
+  .side-fader-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .fader-well {
+    flex: 1;
+    width: 24px;
+    background: linear-gradient(180deg, #13161e 0%, #1a1e28 100%);
+    border-radius: 12px;
+    border: 1px solid #101219;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.1);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 12px 0;
+    cursor: ns-resize;
+  }
+
+  .fader-track-line {
+    width: 2px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+  }
+
+  .fader-cap {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #4b5266 0%, #242834 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.75);
+  }
+  .fader-cap::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 50%;
+    height: 1.5px;
+    background: #e2e8f0;
+    transform: translateY(-50%);
+  }
+
+  .fader-lbl {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* Module Cards */
+  .mod-card {
+    background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mod-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mod-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #d0d7e6;
+  }
+
+  .micro-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  .micro-btn {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(180deg, #323746 0%, #20242e 100%);
+    color: #7c8599;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    font-size: 10px;
+    transition: color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .micro-btn.on-blue { color: var(--sub1); border-color: rgba(96, 165, 250, 0.45); box-shadow: 0 0 8px rgba(96, 165, 250, 0.35); }
+  .micro-btn.on-orange { color: var(--sub2); border-color: rgba(251, 146, 60, 0.45); box-shadow: 0 0 8px rgba(251, 146, 60, 0.35); }
+  .micro-btn.on-purple { color: var(--stab); border-color: rgba(168, 85, 247, 0.45); box-shadow: 0 0 8px rgba(168, 85, 247, 0.35); }
+
+  /* Sub 1 & Sub 2 Body */
+  .sub-body {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .knob-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .big-knob {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 28%, #3c4252 0%, #242834 62%, #191c25 100%);
+    border: 2px solid #151820;
+    box-shadow:
+      0 10px 18px rgba(0, 0, 0, 0.55),
+      inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(var(--rot, 20deg));
+  }
+
+  .big-knob::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2.5px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--needle-color, var(--sub1));
+    box-shadow: 0 0 8px var(--needle-color, var(--sub1));
+  }
+
+  .med-knob {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 28%, #3c4252 0%, #232732 62%, #181b23 100%);
+    border: 2px solid #151820;
+    box-shadow: 0 8px 14px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(var(--rot, -20deg));
+  }
+  .med-knob::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2.5px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--needle-color, var(--sub2));
+    box-shadow: 0 0 8px var(--needle-color, var(--sub2));
+  }
+
+  .knob-scale-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    color: var(--text-muted);
+    margin-top: -2px;
+  }
+
+  .knob-lbl {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #9ba3b8;
+    letter-spacing: 0.06em;
+  }
+
+  /* Recessed Glowing Hz Screen */
+  .sub-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hz-screen {
+    height: 54px;
+    border-radius: 10px;
+    padding: 6px 10px;
+    background: #10141e;
+    border: 1px solid #0b0d13;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: ns-resize;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hz-screen.blue {
+    background: radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.32) 0%, #0e121b 75%);
+  }
+  .hz-screen.orange {
+    background: radial-gradient(circle at 50% 85%, rgba(249, 115, 22, 0.34) 0%, #151112 75%);
+  }
+
+  .hz-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(203, 213, 225, 0.55);
+  }
+
+  .hz-val {
+    font-family: 'Inter', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .hz-val small {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.75;
+    margin-left: 2px;
+  }
+  .hz-screen.blue .hz-val { color: #93c5fd; text-shadow: 0 0 10px rgba(96, 165, 250, 0.55); }
+  .hz-screen.orange .hz-val { color: #fdba74; text-shadow: 0 0 10px rgba(251, 146, 60, 0.55); }
+
+  .mini-knobs-pair {
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .mini-knob-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mini-knob {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #3c4252 0%, #20242f 100%);
+    border: 1.5px solid #14171f;
+    box-shadow: 0 4px 7px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    position: relative;
+    cursor: ns-resize;
+    transform: rotate(var(--rot, 0deg));
+  }
+  .mini-knob::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--needle-color, var(--sub1));
+  }
+
+  .mini-lbl {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Right Pair: Tone + Stabilise + Lower Utility Strip */
+  .right-modules-col {
+    grid-column: 4 / 6;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tone-stab-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .tube-screen {
+    height: 58px;
+    width: 68px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 60%, rgba(249, 115, 22, 0.36) 0%, #120f0d 72%);
+    border: 1px solid #0d0b0a;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 4px 6px;
+    cursor: pointer;
+  }
+
+  .tube-mode-lbl {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fdba74;
+  }
+
+  .tube-bulb {
+    width: 12px;
+    height: 22px;
+    border-radius: 6px 6px 3px 3px;
+    background: radial-gradient(circle at 50% 55%, #fff7ed 0%, #fb923c 45%, #c2410c 100%);
+    box-shadow: 0 0 14px rgba(251, 146, 60, 0.9), 0 0 24px rgba(234, 88, 12, 0.55);
+  }
+
+  .stab-screen {
+    height: 58px;
+    width: 72px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 70%, rgba(168, 85, 247, 0.34) 0%, #0f0d18 75%);
+    border: 1px solid #0b0912;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  .stab-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Lower Utility Strip (HP/LP + Dry/Wet + Bypass) */
+  .util-strip {
+    background: linear-gradient(180deg, #2d323f 0%, #232733 100%);
+    border-radius: 14px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hplp-box {
+    flex: 1;
+    height: 30px;
+    border-radius: 8px;
+    background: #13161e;
+    border: 1px solid #0b0d12;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+    padding: 3px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 8px;
+    color: var(--text-muted);
+    position: relative;
+  }
+
+  .hplp-box svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .bypass-btn {
+    height: 28px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, #373c4d 0%, #232733 100%);
+    color: #cbd5e1;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  }
+  .bypass-btn.active {
+    background: #ef4444;
+    color: #fff;
+    border-color: #fca5a5;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="brand-word">IN THE MIX</span>
+  <div class="preset-bar">
+    <div class="preset-pill" id="presetPill" title="Click to cycle preset">
+      <span>↑</span>
+      <span id="presetName">Bass Under Attack</span>
+      <span>↓</span>
+    </div>
+    <button class="circle-icon-btn" id="prevPreset" type="button" aria-label="Previous preset">←</button>
+    <button class="circle-icon-btn" id="nextPreset" type="button" aria-label="Next preset">→</button>
+  </div>
+  <button class="circle-icon-btn" type="button" aria-label="Settings">⚙</button>
+</div>
+
+<main class="vst-chassis" id="vstChassis">
+  <!-- Top Spectrum Analyzer -->
+  <div class="analyzer-wrap">
+    <div class="freq-axis">
+      <span>10</span><span>20</span><span>40</span><span>80</span><span>160</span><span>320</span>
+    </div>
+    <div class="analyzer-logo">
+      <span>BASSMAKER</span>
+      <span class="logo-colon"><i></i><i></i></span>
+    </div>
+    <canvas id="spectrumCanvas" width="888" height="240"></canvas>
+  </div>
+
+  <!-- Lower Control Deck -->
+  <div class="controls-deck">
+    <!-- IN Fader -->
+    <div class="side-fader-col">
+      <div class="fader-well" data-fader="in">
+        <div class="fader-track-line"></div>
+        <div class="fader-cap" style="top: 38%;"></div>
+      </div>
+      <span class="fader-lbl">IN</span>
+    </div>
+
+    <!-- SUB 1 -->
+    <section class="mod-card">
+      <div class="mod-hdr">
+        <span class="mod-title">SUB 1</span>
+        <div class="micro-btns">
+          <button class="micro-btn" type="button" data-toggle="on-blue" title="Phase">Ø</button>
+          <button class="micro-btn" type="button" data-toggle="on-blue" title="Solo">🎧</button>
+          <button class="micro-btn on-blue" id="sub1Power" type="button" data-toggle="on-blue" title="Power">⏻</button>
+        </div>
+      </div>
+      <div class="sub-body">
+        <div class="knob-wrap">
+          <div class="big-knob" data-param="sub1Gain" style="--rot: 52deg; --needle-color: #60a5fa;"></div>
+          <div class="knob-scale-row"><span>-60</span><span>+12</span></div>
+          <span class="knob-lbl">GAIN</span>
+        </div>
+        <div class="sub-right-col">
+          <div class="hz-screen blue" id="sub1HzScreen" title="Drag vertically to tune SUB 1 Hz">
+            <div class="hz-meta"><span>FREQ</span><span>NOTE</span></div>
+            <div class="hz-val"><span id="sub1HzVal">32</span><small>Hz</small></div>
+          </div>
+          <div class="mini-knobs-pair">
+            <div class="mini-knob-unit">
+              <div class="mini-knob" data-param="att" style="--rot: -15deg; --needle-color: #60a5fa;"></div>
+              <span class="mini-lbl">ATTACK</span>
+            </div>
+            <div class="mini-knob-unit">
+              <div class="mini-knob" data-param="dec" style="--rot: 20deg; --needle-color: #60a5fa;"></div>
+              <span class="mini-lbl">DECAY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB 2 -->
+    <section class="mod-card">
+      <div class="mod-hdr">
+        <span class="mod-title">SUB 2</span>
+        <div class="micro-btns">
+          <button class="micro-btn" type="button" data-toggle="on-orange" title="Phase">Ø</button>
+          <button class="micro-btn" type="button" data-toggle="on-orange" title="Solo">🎧</button>
+          <button class="micro-btn on-orange" id="sub2Power" type="button" data-toggle="on-orange" title="Power">⏻</button>
+        </div>
+      </div>
+      <div class="sub-body">
+        <div class="knob-wrap">
+          <div class="big-knob" data-param="sub2Gain" style="--rot: 22deg; --needle-color: #fb923c;"></div>
+          <div class="knob-scale-row"><span>-60</span><span>+12</span></div>
+          <span class="knob-lbl">GAIN</span>
+        </div>
+        <div class="sub-right-col">
+          <div class="hz-screen orange" id="sub2HzScreen" title="Drag vertically to tune SUB 2 Hz">
+            <div class="hz-meta"><span>FREQ</span></div>
+            <div class="hz-val"><span id="sub2HzVal">55</span><small>Hz</small></div>
+          </div>
+          <div class="mini-knobs-pair">
+            <div class="mini-knob-unit">
+              <div class="mini-knob" data-param="wid" style="--rot: -25deg; --needle-color: #fb923c;"></div>
+              <span class="mini-lbl">WIDTH</span>
+            </div>
+            <div class="mini-knob-unit">
+              <div class="mini-knob" data-param="smo" style="--rot: 10deg; --needle-color: #fb923c;"></div>
+              <span class="mini-lbl">SMOOTH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TONE + STABILISE + UTIL -->
+    <div class="right-modules-col">
+      <div class="tone-stab-row">
+        <section class="mod-card" style="padding: 10px 12px;">
+          <div class="mod-hdr">
+            <span class="mod-title" style="font-size:12px;">TONE</span>
+            <button class="micro-btn on-orange" type="button" data-toggle="on-orange">⏻</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="med-knob" data-param="tone" style="--rot: -28deg; --needle-color: #fb923c;"></div>
+            <div class="tube-screen" id="tubeBtn" title="Click to switch saturation mode">
+              <span class="tube-mode-lbl" id="tubeLbl">TUBE</span>
+              <div class="tube-bulb"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mod-card" style="padding: 10px 12px;">
+          <div class="mod-hdr">
+            <span class="mod-title" style="font-size:12px;">STABILISE</span>
+            <button class="micro-btn on-purple" type="button" data-toggle="on-purple">⏻</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="med-knob" data-param="stab" style="--rot: 18deg; --needle-color: #a855f7;"></div>
+            <div class="stab-screen">
+              <canvas class="stab-canvas" id="stabCanvas" width="72" height="58"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="util-strip">
+        <div class="hplp-box">
+          <span>40 Hz</span>
+          <svg viewBox="0 0 140 30" preserveAspectRatio="none">
+            <path d="M12 28 Q 22 8 36 8 L 104 8 Q 118 8 128 28" fill="rgba(148,163,184,0.14)" stroke="rgba(203,213,225,0.45)" stroke-width="1.4"/>
+          </svg>
+          <span>10 kHz</span>
+        </div>
+        <div class="mini-knob-unit">
+          <div class="mini-knob" data-param="mix" style="--rot: 35deg; --needle-color: #e2e8f0;"></div>
+          <span class="mini-lbl">DRY / WET</span>
+        </div>
+        <button class="bypass-btn" id="bypassBtn" type="button">BYPASS</button>
+      </div>
+    </div>
+
+    <!-- OUT Fader -->
+    <div class="side-fader-col">
+      <div class="fader-well" data-fader="out">
+        <div class="fader-track-line"></div>
+        <div class="fader-cap" style="top: 34%;"></div>
+      </div>
+      <span class="fader-lbl">OUT</span>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const state = {
+    sub1Hz: 32,
+    sub1Gain: 0.76,
+    sub2Hz: 55,
+    sub2Gain: 0.64,
+    stab: 0.65,
+    bypass: false
+  };
+
+  const presets = [
+    { name: 'Bass Under Attack', s1Hz: 32, s1G: 0.76, s2Hz: 55, s2G: 0.64 },
+    { name: '808 Sub Pressure',  s1Hz: 28, s1G: 0.88, s2Hz: 48, s2G: 0.52 },
+    { name: 'Club Warmth',       s1Hz: 38, s1G: 0.62, s2Hz: 68, s2G: 0.78 },
+    { name: 'Deep Techno Floor', s1Hz: 30, s1G: 0.82, s2Hz: 62, s2G: 0.68 }
+  ];
+  let pIdx = 0;
+
+  function applyPreset(idx) {
+    pIdx = (idx + presets.length) % presets.length;
+    const p = presets[pIdx];
+    state.sub1Hz = p.s1Hz;
+    state.sub1Gain = p.s1G;
+    state.sub2Hz = p.s2Hz;
+    state.sub2Gain = p.s2G;
+    document.getElementById('presetName').textContent = p.name;
+    document.getElementById('sub1HzVal').textContent = p.s1Hz;
+    document.getElementById('sub2HzVal').textContent = p.s2Hz;
+  }
+
+  document.getElementById('presetPill').addEventListener('click', () => applyPreset(pIdx + 1));
+  document.getElementById('nextPreset').addEventListener('click', () => applyPreset(pIdx + 1));
+  document.getElementById('prevPreset').addEventListener('click', () => applyPreset(pIdx - 1));
+
+  // Tube mode cycle
+  const tubeModes = ['TUBE', 'TAPE', 'WARM'];
+  let tmIdx = 0;
+  document.getElementById('tubeBtn').addEventListener('click', () => {
+    tmIdx = (tmIdx + 1) % tubeModes.length;
+    document.getElementById('tubeLbl').textContent = tubeModes[tmIdx];
+  });
+
+  // Toggle buttons
+  document.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => btn.classList.toggle(btn.dataset.toggle));
+  });
+
+  document.getElementById('bypassBtn').addEventListener('click', (e) => {
+    state.bypass = !state.bypass;
+    e.currentTarget.classList.toggle('active', state.bypass);
+    document.getElementById('vstChassis').classList.toggle('bypassed', state.bypass);
+  });
+
+  // Draggable Knobs
+  document.querySelectorAll('[data-param]').forEach(knob => {
+    let dragging = false, startY = 0;
+    let rot = parseFloat(knob.style.getPropertyValue('--rot')) || 0;
+    knob.addEventListener('pointerdown', e => {
+      dragging = true; startY = e.clientY; knob.setPointerCapture(e.pointerId);
+    });
+    knob.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = startY - e.clientY;
+      startY = e.clientY;
+      rot = Math.max(-135, Math.min(135, rot + dy * 1.6));
+      knob.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+      const norm = (rot + 135) / 270;
+      if (knob.dataset.param === 'sub1Gain') state.sub1Gain = norm;
+      if (knob.dataset.param === 'sub2Gain') state.sub2Gain = norm;
+      if (knob.dataset.param === 'stab') state.stab = norm;
+    });
+    const stop = () => { dragging = false; };
+    knob.addEventListener('pointerup', stop);
+    knob.addEventListener('pointercancel', stop);
+  });
+
+  // Draggable Hz screens
+  function bindHzDrag(el, key, min, max, labelId) {
+    let dragging = false, startY = 0;
+    el.addEventListener('pointerdown', e => {
+      dragging = true; startY = e.clientY; el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = startY - e.clientY;
+      if (Math.abs(dy) >= 3) {
+        state[key] = Math.max(min, Math.min(max, state[key] + Math.round(dy / 3)));
+        startY = e.clientY;
+        document.getElementById(labelId).textContent = state[key];
+      }
+    });
+    el.addEventListener('pointerup', () => { dragging = false; });
+  }
+  bindHzDrag(document.getElementById('sub1HzScreen'), 'sub1Hz', 20, 65, 'sub1HzVal');
+  bindHzDrag(document.getElementById('sub2HzScreen'), 'sub2Hz', 40, 120, 'sub2HzVal');
+
+  // Draggable side faders
+  document.querySelectorAll('.fader-well').forEach(well => {
+    const cap = well.querySelector('.fader-cap');
+    let dragging = false;
+    const upd = (y) => {
+      const r = well.getBoundingClientRect();
+      const pct = Math.max(12, Math.min(88, ((y - r.top) / r.height) * 100));
+      cap.style.top = `${pct}%`;
+    };
+    well.addEventListener('pointerdown', e => { dragging = true; upd(e.clientY); well.setPointerCapture(e.pointerId); });
+    well.addEventListener('pointermove', e => { if (dragging) upd(e.clientY); });
+    well.addEventListener('pointerup', () => { dragging = false; });
+  });
+
+  // Live Spectrum + Stabiliser Canvas
+  const specCtx = document.getElementById('spectrumCanvas').getContext('2d');
+  const stabCtx = document.getElementById('stabCanvas').getContext('2d');
+  let t = 0;
+
+  function draw() {
+    t += 0.035;
+    const w = specCtx.canvas.width, h = specCtx.canvas.height;
+    specCtx.clearRect(0, 0, w, h);
+
+    // Subtle vertical frequency grid lines
+    specCtx.strokeStyle = 'rgba(255,255,255,0.045)';
+    specCtx.lineWidth = 1;
+    [0.14, 0.31, 0.48, 0.66, 0.85].forEach(p => {
+      specCtx.beginPath();
+      specCtx.moveTo(w * p, 0);
+      specCtx.lineTo(w * p, h);
+      specCtx.stroke();
+    });
+
+    // Background jagged FFT spectrum
+    specCtx.beginPath();
+    specCtx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 6) {
+      const n = Math.sin(x * 0.045 + t) * 0.45 + Math.cos(x * 0.11 - t * 0.7) * 0.35 + Math.sin(x * 0.017) * 0.5;
+      const peak = Math.max(0.08, (n + 1.1) * 0.38) * h * 0.72;
+      specCtx.lineTo(x, h - peak);
+    }
+    specCtx.lineTo(w, h);
+    specCtx.closePath();
+    specCtx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+    specCtx.fill();
+
+    // SUB 1 Bell Curve (Blue-Violet)
+    const x1 = ((Math.log2(state.sub1Hz) - Math.log2(10)) / (Math.log2(320) - Math.log2(10))) * w;
+    const amp1 = state.sub1Gain * h * 0.66 * (0.94 + Math.sin(t * 1.4) * 0.06);
+    specCtx.save();
+    specCtx.globalCompositeOperation = 'screen';
+    specCtx.beginPath();
+    specCtx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 4) {
+      const d = (x - x1) / 86;
+      const y = h - amp1 * Math.exp(-d * d * 1.6);
+      specCtx.lineTo(x, y);
+    }
+    specCtx.lineTo(w, h);
+    specCtx.closePath();
+    const g1 = specCtx.createLinearGradient(x1, h - amp1, x1, h);
+    g1.addColorStop(0, 'rgba(99, 102, 241, 0.88)');
+    g1.addColorStop(0.55, 'rgba(79, 70, 229, 0.68)');
+    g1.addColorStop(1, 'rgba(59, 130, 246, 0.25)');
+    specCtx.fillStyle = g1;
+    specCtx.fill();
+
+    // SUB 2 Bell Curve (Coral-Orange / Pink)
+    const x2 = ((Math.log2(state.sub2Hz) - Math.log2(10)) / (Math.log2(320) - Math.log2(10))) * w;
+    const amp2 = state.sub2Gain * h * 0.62 * (0.94 + Math.cos(t * 1.2) * 0.06);
+    specCtx.beginPath();
+    specCtx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 4) {
+      const d = (x - x2) / 118;
+      const y = h - amp2 * Math.exp(-d * d * 1.5);
+      specCtx.lineTo(x, y);
+    }
+    specCtx.lineTo(w, h);
+    specCtx.closePath();
+    const g2 = specCtx.createLinearGradient(x2, h - amp2, x2, h);
+    g2.addColorStop(0, 'rgba(251, 146, 60, 0.92)');
+    g2.addColorStop(0.55, 'rgba(236, 72, 153, 0.72)');
+    g2.addColorStop(1, 'rgba(244, 63, 94, 0.22)');
+    specCtx.fillStyle = g2;
+    specCtx.fill();
+    specCtx.restore();
+
+    // Stabiliser mini purple waveform
+    const sw = stabCtx.canvas.width, sh = stabCtx.canvas.height;
+    stabCtx.clearRect(0, 0, sw, sh);
+    for (let x = 2; x < sw - 2; x += 3) {
+      const amp = (Math.abs(Math.sin(x * 0.28 + t * 2.2) * Math.cos(x * 0.13 - t)) * 0.7 + 0.15) * (sh * 0.42 * (0.4 + state.stab * 0.6));
+      stabCtx.fillStyle = 'rgba(192, 132, 252, 0.85)';
+      stabCtx.fillRect(x, sh / 2 - amp, 1.8, amp * 2);
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

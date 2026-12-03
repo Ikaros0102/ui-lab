@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASTRAL IN HERE — Dark Neumorphic Neon Audio Deck</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "ASTRAL — Dark Neumorphic Neon Audio Deck",
+  "category": "widgets",
+  "themes": ["dark", "retro", "mesh"],
+  "tags": [
+    "neumorphism",
+    "dark-ui",
+    "neon-magenta",
+    "audio-mixer",
+    "faders",
+    "rotary-knob",
+    "waveform",
+    "toggles",
+    "equalizer",
+    "synthwave"
+  ],
+  "description": "Dark neumorphic mobile audio console featuring preset mode tabs (VOCALS, BAZZ, SMOOTH, LOW END), a neon-ringed master rotary dial, grooved magenta/coral ON/OFF toggle switches, an animated gradient waveform visualizer, three draggable glowing dB faders (VOLUME, TREBLE, ECHO), and a glowing power panel.",
+  "techniques": [
+    "Soft dark neumorphic relief paired with multi-stop violet-to-coral neon edge bloom",
+    "Draggable neon-ring master dial with glowing curved arc indicator and synced horizontal slider",
+    "Interactive 3-band glowing vertical faders (VOLUME, TREBLE, ECHO) and live animated Canvas audio bars"
+  ],
+  "recipe": "Combine matte obsidian surfaces (#212126) with dual-directional neumorphic shadows and vivid violet-magenta-coral gradients (#b948f5 → #ff6c85) for recessed glowing tracks and active controls.",
+  "preview": {
+    "mode": "page",
+    "width": 720,
+    "height": 1060
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --bg: #202024;
+    --surface: #232328;
+    --surface-dark: #19191d;
+    --grad-main: linear-gradient(90deg, #b845f5 0%, #f1529f 52%, #ff7684 100%);
+    --grad-vert-1: linear-gradient(0deg, #a83cf0 0%, #e04cb8 100%);
+    --grad-vert-2: linear-gradient(0deg, #cc44d8 0%, #f45e98 100%);
+    --grad-vert-3: linear-gradient(0deg, #ef5393 0%, #ff7e80 100%);
+    --neon-pink: #f45b9d;
+    --neon-violet: #b948f5;
+    --neon-coral: #ff7783;
+    --text-main: #e5e5ea;
+    --text-muted: #93939f;
+    --power-on: 1;
+  }
+
+  body.powered-off {
+    --power-on: 0.14;
+  }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 25%, #2a2a30 0%, #16161a 85%);
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--text-main);
+    padding: 20px 14px;
+  }
+
+  /* Main Vertical Console Chassis */
+  .astral-deck {
+    width: 448px;
+    background: linear-gradient(180deg, #25252a 0%, #1d1d22 100%);
+    border-radius: 30px;
+    padding: 24px 24px 0;
+    box-shadow:
+      0 34px 80px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    overflow: hidden;
+  }
+
+  /* 1. Top Preset Tabs */
+  .preset-tray {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: #1a191f;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .preset-tab {
+    height: 30px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(180deg, #2e2938 0%, #221f2a 100%);
+    color: #d6cee2;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.2s ease;
+  }
+
+  .preset-tab.active {
+    background: linear-gradient(90deg, #ffd0d5 0%, #f59fe1 55%, #d685ff 100%);
+    color: #1f1726;
+    box-shadow:
+      0 0 18px rgba(244, 91, 157, calc(0.65 * var(--power-on))),
+      0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 2. Stylized Display Wordmark */
+  .astral-title {
+    text-align: center;
+    font-family: 'Orbitron', 'Inter', sans-serif;
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: var(--grad-main);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px rgba(241, 82, 159, calc(0.32 * var(--power-on))));
+    line-height: 1.05;
+  }
+
+  /* 3. Upper Controls Split */
+  .upper-split {
+    display: grid;
+    grid-template-columns: 186px 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  /* Left: Neon Ring Rotary Dial + Slider */
+  .dial-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .neon-dial-outer {
+    width: 174px;
+    height: 174px;
+    border-radius: 50%;
+    padding: 8px;
+    background: #17171b;
+    box-shadow:
+      -6px -6px 16px rgba(255, 255, 255, 0.04),
+      10px 12px 24px rgba(0, 0, 0, 0.72);
+    position: relative;
+    cursor: ns-resize;
+  }
+
+  .neon-dial-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(180deg, #ff7482 0%, #f04ea1 50%, #b443f5 100%);
+    box-shadow:
+      0 0 18px rgba(241, 82, 159, calc(0.55 * var(--power-on))),
+      inset 0 0 12px rgba(241, 82, 159, 0.4);
+    display: grid;
+    place-items: center;
+  }
+
+  .neon-dial-face {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2d2d34 0%, #1d1d22 65%, #16161a 100%);
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.75);
+    position: relative;
+    transform: rotate(var(--rot, -35deg));
+  }
+
+  /* Glowing Pink Dot & Curved Arc Accent inside Dial */
+  .dial-dot {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff699e;
+    opacity: var(--power-on);
+    box-shadow: 0 0 12px #ff699e, 0 0 20px rgba(255, 105, 158, 0.65);
+  }
+
+  .dial-arc {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    border: 4px solid transparent;
+    border-bottom-color: #ff6d94;
+    border-right-color: #f1529f;
+    opacity: var(--power-on);
+    filter: drop-shadow(0 0 8px rgba(241, 82, 159, 0.75));
+    transform: rotate(22deg);
+  }
+
+  .h-slider-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .h-slider-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: #121216;
+    position: relative;
+    cursor: ew-resize;
+  }
+
+  .h-slider-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 72%;
+    border-radius: 999px;
+    background: var(--grad-main);
+    opacity: var(--power-on);
+    box-shadow: 0 0 10px rgba(241, 82, 159, 0.55);
+  }
+
+  .h-slider-thumb {
+    position: absolute;
+    left: 72%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #232329;
+    border: 2.5px solid #d763f5;
+    box-shadow: 0 0 10px rgba(215, 99, 245, 0.7);
+  }
+
+  .h-slider-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: #d4d4dc;
+    min-width: 34px;
+  }
+
+  /* Right: Settings Pill + 2 Large Neon Toggles */
+  .toggles-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .settings-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 12px;
+    background: #1c1c21;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .chk-group {
+    display: flex;
+    gap: 7px;
+  }
+
+  .chk-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(244, 91, 157, 0.45);
+    background: #23202a;
+    color: #ff6e9c;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(244, 91, 157, 0.2);
+  }
+  .chk-box.off { color: transparent; border-color: #35353f; box-shadow: none; }
+
+  .settings-btn {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: none;
+    background: linear-gradient(180deg, #2a2a33 0%, #1c1c22 100%);
+    color: #d8d8e2;
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.05em;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Large Grooved Neon Toggle Switch */
+  .neon-switch {
+    height: 50px;
+    border-radius: 999px;
+    padding: 5px;
+    background: #19191e;
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.8),
+      -3px -3px 8px rgba(255, 255, 255, 0.03),
+      4px 6px 14px rgba(0, 0, 0, 0.5);
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+
+  .ns-glow-track {
+    position: absolute;
+    inset: 5px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .neon-switch[data-state="on"] .ns-glow-track {
+    justify-content: flex-end;
+    background: linear-gradient(90deg, #251d2e 0%, #b443f5 55%, #e855c9 100%);
+    box-shadow: 0 0 16px rgba(185, 72, 245, calc(0.45 * var(--power-on)));
+  }
+
+  .neon-switch[data-state="off"] .ns-glow-track {
+    justify-content: flex-start;
+    background: linear-gradient(90deg, #ff7882 0%, #f1529f 48%, #2a1d24 100%);
+    box-shadow: 0 0 16px rgba(244, 91, 157, calc(0.45 * var(--power-on)));
+  }
+
+  .ns-thumb {
+    position: relative;
+    z-index: 2;
+    width: 96px;
+    height: 40px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #2b2b31 0%, #1a1a1f 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .neon-switch[data-state="off"] .ns-thumb {
+    transform: translateX(88px);
+  }
+
+  .ns-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d95df7;
+    opacity: var(--power-on);
+    box-shadow: 0 0 10px #d95df7;
+  }
+  .neon-switch[data-state="off"] .ns-led {
+    background: #ff6b8b;
+    box-shadow: 0 0 10px #ff6b8b;
+  }
+
+  .ns-grooves {
+    display: flex;
+    gap: 5px;
+  }
+  .ns-grooves i {
+    width: 2.5px;
+    height: 18px;
+    border-radius: 2px;
+    background: #121216;
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* 4. Lower Recessed Console Deck */
+  .lower-deck {
+    margin: 4px -24px 0;
+    padding: 18px 24px 24px;
+    background: linear-gradient(180deg, #212126 0%, #19191d 100%);
+    border-top: 2px solid transparent;
+    border-image: var(--grad-main) 1;
+    box-shadow: 0 -10px 26px rgba(241, 82, 159, calc(0.18 * var(--power-on)));
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .deck-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ch-nums {
+    display: flex;
+    gap: 18px;
+  }
+
+  .round-neu-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(180deg, #2b2b32 0%, #1e1e23 100%);
+    color: #d4d4dc;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow:
+      -3px -3px 7px rgba(255, 255, 255, 0.04),
+      4px 4px 10px rgba(0, 0, 0, 0.65);
+    display: grid;
+    place-items: center;
+    transition: all 0.16s ease;
+  }
+
+  .round-neu-btn.active {
+    color: #ff749b;
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.75),
+      0 0 10px rgba(244, 91, 157, 0.35);
+  }
+
+  /* Audio Waveform Strip */
+  .wave-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .speaker-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: radial-gradient(circle at 35% 30%, #2c2c33 0%, #1a1a1f 100%);
+    color: #ec5b9c;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: -3px -3px 8px rgba(255, 255, 255, 0.03), 4px 5px 12px rgba(0, 0, 0, 0.7);
+  }
+
+  #waveCanvas {
+    flex: 1;
+    height: 38px;
+    display: block;
+  }
+
+  .transport-pill {
+    display: flex;
+    background: #17171b;
+    padding: 3px;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+  }
+
+  .tp-btn {
+    width: 34px;
+    height: 24px;
+    border: none;
+    background: linear-gradient(180deg, #2c2c33 0%, #1f1f25 100%);
+    color: #7c7c88;
+    font-size: 10px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .tp-btn.active {
+    color: #ff699e;
+    text-shadow: 0 0 8px #ff699e;
+  }
+
+  /* Bottom Mixer Split: 3 Faders | Power Card & Badges */
+  .mixer-bottom-split {
+    display: grid;
+    grid-template-columns: 162px 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .faders-3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .fader-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .db-readout {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #c7c7d1;
+  }
+
+  .v-fader-well {
+    width: 34px;
+    height: 158px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    cursor: ns-resize;
+  }
+
+  .v-fader-slot {
+    width: 5px;
+    height: 100%;
+    border-radius: 999px;
+    background: #111115;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .v-fader-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--val, 60%);
+    border-radius: 999px;
+    opacity: var(--power-on);
+  }
+  .v-fader-fill.f1 { background: var(--grad-vert-1); box-shadow: 0 0 12px rgba(185, 72, 245, 0.75); }
+  .v-fader-fill.f2 { background: var(--grad-vert-2); box-shadow: 0 0 12px rgba(241, 82, 159, 0.75); }
+  .v-fader-fill.f3 { background: var(--grad-vert-3); box-shadow: 0 0 12px rgba(255, 118, 132, 0.75); }
+
+  .v-fader-thumb {
+    position: absolute;
+    bottom: var(--val, 60%);
+    left: 50%;
+    transform: translate(-50%, 50%);
+    width: 24px;
+    height: 16px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #32323a 0%, #1c1c22 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+  }
+  .v-fader-thumb::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 50%;
+    height: 2px;
+    background: #101014;
+    transform: translateY(-50%);
+  }
+
+  .fader-name {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  /* Right Info & Power Panel */
+  .right-info-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .power-card {
+    background: #1c1c22;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.75),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .neon-power-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #2c2c34 0%, #19191f 100%);
+    box-shadow:
+      -4px -4px 10px rgba(255, 255, 255, 0.04),
+      6px 6px 14px rgba(0, 0, 0, 0.78);
+    color: #f45b9d;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .neon-power-btn svg {
+    filter: drop-shadow(0 0 8px rgba(244, 91, 157, calc(0.85 * var(--power-on))));
+  }
+  .neon-power-btn:active { transform: scale(0.95); }
+
+  .about-copy h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--grad-main);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 5px;
+  }
+
+  .about-copy p {
+    font-size: 8.5px;
+    line-height: 1.45;
+    color: #9e9eab;
+  }
+
+  .bottom-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .badge-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .mini-badge {
+    background: linear-gradient(180deg, #27272e 0%, #1d1d23 100%);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 7.5px;
+    font-weight: 600;
+    color: #c2c2ce;
+    box-shadow: -2px -2px 6px rgba(255, 255, 255, 0.03), 4px 4px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .led-trio {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .led-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 8px;
+    color: var(--text-muted);
+  }
+
+  .led-orb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #2d2d34 0%, #1e1e23 100%);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+    border: none;
+  }
+
+  .led-orb.lit {
+    background: radial-gradient(circle at 35% 35%, #ffc0c8 0%, #ff6b7c 60%, #e13b5c 100%);
+    opacity: var(--power-on);
+    box-shadow: 0 0 14px rgba(255, 107, 124, 0.85);
+  }
+</style>
+</head>
+<body>
+
+<main class="astral-deck">
+  <!-- 1. Preset Tabs -->
+  <div class="preset-tray" id="presetTray">
+    <button class="preset-tab active" type="button" data-preset="0">VOCALS</button>
+    <button class="preset-tab" type="button" data-preset="1">BAZZ</button>
+    <button class="preset-tab" type="button" data-preset="2">SMOOTH</button>
+    <button class="preset-tab" type="button" data-preset="3">LOW END</button>
+  </div>
+
+  <!-- 2. Wordmark -->
+  <h1 class="astral-title">ASTRAL IN HERE</h1>
+
+  <!-- 3. Upper Split -->
+  <div class="upper-split">
+    <div class="dial-col">
+      <div class="neon-dial-outer" id="masterDial" title="Drag vertically to rotate">
+        <div class="neon-dial-ring">
+          <div class="neon-dial-face" id="masterDialFace" style="--rot: -32deg;">
+            <span class="dial-dot"></span>
+            <span class="dial-arc"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-slider-row">
+        <div class="h-slider-track" id="hSlider">
+          <div class="h-slider-fill" id="hFill"></div>
+          <div class="h-slider-thumb" id="hThumb"></div>
+        </div>
+        <span class="h-slider-val" id="hVal">18.10</span>
+      </div>
+    </div>
+
+    <div class="toggles-col">
+      <div class="settings-pill">
+        <div class="chk-group">
+          <button class="chk-box" type="button" data-chk>✓</button>
+          <button class="chk-box" type="button" data-chk>✓</button>
+        </div>
+        <button class="settings-btn" type="button">PLAYERS<br>SETTING</button>
+      </div>
+
+      <div class="neon-switch" data-state="on" role="switch" aria-checked="true">
+        <div class="ns-glow-track">ON</div>
+        <div class="ns-thumb">
+          <span class="ns-led"></span>
+          <span class="ns-grooves"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <div class="neon-switch" data-state="off" role="switch" aria-checked="false">
+        <div class="ns-glow-track">OFF</div>
+        <div class="ns-thumb">
+          <span class="ns-grooves"><i></i><i></i><i></i></span>
+          <span class="ns-led"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Lower Recessed Deck -->
+  <section class="lower-deck">
+    <div class="deck-top-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f45b9d" stroke-width="2" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+        <circle cx="9" cy="6" r="2" fill="#212126"/>
+        <circle cx="15" cy="12" r="2" fill="#212126"/>
+        <circle cx="11" cy="18" r="2" fill="#212126"/>
+      </svg>
+
+      <div class="ch-nums" id="chNums">
+        <button class="round-neu-btn active" type="button">1</button>
+        <button class="round-neu-btn" type="button">2</button>
+        <button class="round-neu-btn" type="button">3</button>
+      </div>
+
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#f45b9d">
+        <path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/>
+      </svg>
+    </div>
+
+    <div class="wave-row">
+      <button class="speaker-btn" id="muteBtn" type="button" title="Toggle audio wave">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+        </svg>
+      </button>
+
+      <canvas id="waveCanvas" width="180" height="38"></canvas>
+
+      <button class="round-neu-btn" type="button" title="Mic input" style="font-size:8px;">MIC</button>
+
+      <div class="transport-pill">
+        <button class="tp-btn" id="tpPrev" type="button">◄</button>
+        <button class="tp-btn active" id="tpPlay" type="button">►</button>
+      </div>
+    </div>
+
+    <div class="mixer-bottom-split">
+      <!-- 3 Glowing Vertical Faders -->
+      <div class="faders-3-grid">
+        <div class="fader-col">
+          <span class="db-readout" id="db1">60 dB</span>
+          <div class="v-fader-well" data-fader="1" style="--val: 68%;">
+            <div class="v-fader-slot"><div class="v-fader-fill f1"></div></div>
+            <div class="v-fader-thumb"></div>
+          </div>
+          <span class="fader-name">VOLUME</span>
+        </div>
+
+        <div class="fader-col">
+          <span class="db-readout" id="db2">40 dB</span>
+          <div class="v-fader-well" data-fader="2" style="--val: 44%;">
+            <div class="v-fader-slot"><div class="v-fader-fill f2"></div></div>
+            <div class="v-fader-thumb"></div>
+          </div>
+          <span class="fader-name">TREBLE</span>
+        </div>
+
+        <div class="fader-col">
+          <span class="db-readout" id="db3">55 dB</span>
+          <div class="v-fader-well" data-fader="3" style="--val: 58%;">
+            <div class="v-fader-slot"><div class="v-fader-fill f3"></div></div>
+            <div class="v-fader-thumb"></div>
+          </div>
+          <span class="fader-name">ECHO</span>
+        </div>
+      </div>
+
+      <!-- Right Power Card & LED Controls -->
+      <div class="right-info-col">
+        <div class="power-card">
+          <button class="neon-power-btn" id="powerBtn" type="button" title="Toggle deck power">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <path d="M12 3v8"/>
+              <path d="M6.34 6.34a8 8 0 1 0 11.32 0"/>
+            </svg>
+          </button>
+          <div class="about-copy">
+            <h3>ABOUT DECK</h3>
+            <p>Dark neumorphic audio stage with real-time harmonic shaping, vocal warmth, and tactile fader response.</p>
+          </div>
+        </div>
+
+        <div class="bottom-meta-row">
+          <div class="badge-stack">
+            <div class="mini-badge">DESIGN STUDIO<br>AUDIO CONSOLE</div>
+            <div class="mini-badge">ASTRAL ENGINE<br>24-BIT / 96KHZ</div>
+          </div>
+
+          <div class="led-trio">
+            <div class="led-col">
+              <button class="led-orb lit" type="button" data-orb></button>
+              <span>LED</span>
+            </div>
+            <div class="led-col">
+              <button class="led-orb" type="button" data-orb></button>
+              <span>REP.</span>
+            </div>
+            <div class="led-col">
+              <button class="led-orb" type="button" data-orb></button>
+              <span>MODE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const presets = [
+    { f1: 68, f2: 44, f3: 58, h: 72, rot: -32 },
+    { f1: 86, f2: 32, f3: 74, h: 84, rot: 45 },
+    { f1: 58, f2: 64, f3: 48, h: 56, rot: -10 },
+    { f1: 92, f2: 24, f3: 82, h: 90, rot: 78 }
+  ];
+
+  const faders = document.querySelectorAll('.v-fader-well');
+  const hFill = document.getElementById('hFill');
+  const hThumb = document.getElementById('hThumb');
+  const hVal = document.getElementById('hVal');
+  const dialFace = document.getElementById('masterDialFace');
+
+  function setFader(el, pct) {
+    const clamped = Math.max(8, Math.min(95, pct));
+    el.style.setProperty('--val', `${clamped}%`);
+    const id = el.dataset.fader;
+    document.getElementById(`db${id}`).textContent = `${Math.round(clamped * 0.9)} dB`;
+  }
+
+  function setHSlider(pct) {
+    const c = Math.max(5, Math.min(98, pct));
+    hFill.style.width = `${c}%`;
+    hThumb.style.left = `${c}%`;
+    hVal.textContent = (c * 0.25).toFixed(2);
+  }
+
+  // Preset Tabs
+  const tabs = document.querySelectorAll('.preset-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const p = presets[Number(tab.dataset.preset)];
+      setFader(faders[0], p.f1);
+      setFader(faders[1], p.f2);
+      setFader(faders[2], p.f3);
+      setHSlider(p.h);
+      dialFace.style.setProperty('--rot', `${p.rot}deg`);
+    });
+  });
+
+  // Switches, checkboxes, orbs, channels
+  document.querySelectorAll('.neon-switch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const next = sw.dataset.state === 'on' ? 'off' : 'on';
+      sw.dataset.state = next;
+      sw.querySelector('.ns-glow-track').textContent = next.toUpperCase();
+    });
+  });
+
+  document.querySelectorAll('[data-chk]').forEach(c => {
+    c.addEventListener('click', () => c.classList.toggle('off'));
+  });
+
+  document.querySelectorAll('[data-orb]').forEach(o => {
+    o.addEventListener('click', () => o.classList.toggle('lit'));
+  });
+
+  const chBtns = document.querySelectorAll('#chNums .round-neu-btn');
+  chBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      chBtns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+
+  // Master Dial Drag
+  let dialDrag = false, dialY = 0, dialRot = -32;
+  const masterDial = document.getElementById('masterDial');
+  masterDial.addEventListener('pointerdown', e => {
+    dialDrag = true; dialY = e.clientY; masterDial.setPointerCapture(e.pointerId);
+  });
+  masterDial.addEventListener('pointermove', e => {
+    if (!dialDrag) return;
+    dialRot = Math.max(-135, Math.min(135, dialRot + (dialY - e.clientY) * 1.5));
+    dialY = e.clientY;
+    dialFace.style.setProperty('--rot', `${dialRot.toFixed(0)}deg`);
+    setHSlider(((dialRot + 135) / 270) * 100);
+  });
+  masterDial.addEventListener('pointerup', () => { dialDrag = false; });
+
+  // Horizontal Slider Drag
+  const hSlider = document.getElementById('hSlider');
+  let hDrag = false;
+  const updH = x => {
+    const r = hSlider.getBoundingClientRect();
+    setHSlider(((x - r.left) / r.width) * 100);
+  };
+  hSlider.addEventListener('pointerdown', e => { hDrag = true; updH(e.clientX); hSlider.setPointerCapture(e.pointerId); });
+  hSlider.addEventListener('pointermove', e => { if (hDrag) updH(e.clientX); });
+  hSlider.addEventListener('pointerup', () => { hDrag = false; });
+
+  // Vertical Faders Drag
+  faders.forEach(f => {
+    let drag = false;
+    const upd = y => {
+      const r = f.getBoundingClientRect();
+      setFader(f, ((r.bottom - y) / r.height) * 100);
+    };
+    f.addEventListener('pointerdown', e => { drag = true; upd(e.clientY); f.setPointerCapture(e.pointerId); });
+    f.addEventListener('pointermove', e => { if (drag) upd(e.clientY); });
+    f.addEventListener('pointerup', () => { drag = false; });
+  });
+
+  // Power & Play toggles
+  let playing = true;
+  document.getElementById('powerBtn').addEventListener('click', () => {
+    document.body.classList.toggle('powered-off');
+  });
+  document.getElementById('tpPlay').addEventListener('click', (e) => {
+    playing = !playing;
+    e.currentTarget.classList.toggle('active', playing);
+  });
+  document.getElementById('muteBtn').addEventListener('click', () => {
+    playing = !playing;
+    document.getElementById('tpPlay').classList.toggle('active', playing);
+  });
+
+  // Animated Gradient Audio Waveform
+  const ctx = document.getElementById('waveCanvas').getContext('2d');
+  let tick = 0;
+  function drawWave() {
+    if (playing && !document.body.classList.contains('powered-off')) tick += 0.08;
+    const w = ctx.canvas.width, h = ctx.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, '#b845f5');
+    grad.addColorStop(0.5, '#f1529f');
+    grad.addColorStop(1, '#ff7684');
+    ctx.fillStyle = grad;
+
+    const bars = 34;
+    const step = w / bars;
+    for (let i = 0; i < bars; i++) {
+      const env = Math.sin((i / (bars - 1)) * Math.PI);
+      const val = playing ? (Math.abs(Math.sin(i * 0.55 + tick) * Math.cos(i * 0.25 - tick * 0.6)) * 0.85 + 0.15) : 0.15;
+      const bh = Math.max(4, val * env * (h - 4));
+      ctx.fillRect(i * step + 1, (h - bh) / 2, 2.5, bh);
+    }
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+})();
+</script>
+</body>
+</html>
