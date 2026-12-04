@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-01T21:58:20.007Z",
- "count": 101,
+ "generated": "2026-12-04T14:33:36.624Z",
+ "count": 106,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -1755,6 +1755,38 @@
    "hasJs": true
   },
   {
+   "id": "kinetic-variable-wave",
+   "path": "components/text-effects/kinetic-variable-wave.html",
+   "title": "Variable Font Proximity Wave",
+   "category": "text-effects",
+   "themes": [
+    "dark",
+    "mesh"
+   ],
+   "tags": [
+    "variable-fonts",
+    "font-variation-settings",
+    "kinetic-typography",
+    "magnetic",
+    "wave",
+    "interactive-text",
+    "roboto-flex"
+   ],
+   "description": "Kinetic variable-font typography that dynamically morphs per-letter weight (wght), width (wdth), slant (slnt), and color glow based on Gaussian proximity to the cursor or an ambient harmonic wave.",
+   "techniques": [
+    "Per-character <span> decomposition with live CSS font-variation-settings interpolation",
+    "Gaussian proximity falloff driving multi-axis Roboto Flex parameters (wght 100-1000, wdth 50-150, slnt -10-0)",
+    "Seamless handoff between ambient harmonic sine wave and real-time pointer tracking"
+   ],
+   "recipe": "Load a multi-axis variable font (Roboto Flex), split the headline into character spans, and update each letter's font-variation-settings in requestAnimationFrame using distance to the cursor.",
+   "preview": {
+    "mode": "page",
+    "width": 1000,
+    "height": 680
+   },
+   "hasJs": true
+  },
+  {
    "id": "liquid-chrome-text",
    "path": "components/text-effects/liquid-chrome-text.html",
    "title": "Deep Liquid Sheen Metallic Typography",
@@ -1819,6 +1851,137 @@
     "mode": "center",
     "width": 540,
     "height": 420
+   },
+   "hasJs": true
+  },
+  {
+   "id": "sliced-prism-shatter-text",
+   "path": "components/text-effects/sliced-prism-shatter-text.html",
+   "title": "Sliced Prism Shatter Typography",
+   "category": "text-effects",
+   "themes": [
+    "dark",
+    "retro"
+   ],
+   "tags": [
+    "clip-path",
+    "polygon",
+    "sliced-text",
+    "brutalist",
+    "kinetic-typography",
+    "hover-effect",
+    "editorial",
+    "shatter"
+   ],
+   "description": "Brutalist editorial typography sliced cleanly into upper and lower CSS clip-path: polygon() halves. Hovering or clicking shears the halves apart along horizontal or diagonal fault lines, revealing a glowing hidden tagline inside the cut.",
+   "techniques": [
+    "Dual stacked text layers clipped with complementary CSS clip-path: polygon() masks",
+    "Spring-eased opposing translateX/translateY shear revealing an embedded neon ribbon",
+    "Switchable Horizontal vs Diagonal 14-degree fault-line cut geometry"
+   ],
+   "recipe": "Duplicate a display word into two absolute layers, clip the top with polygon(0 0, 100% 0, 100% 50%, 0 50%) and bottom with the inverse polygon, then translate them in opposite directions on hover to expose a hidden middle strip.",
+   "preview": {
+    "mode": "page",
+    "width": 1000,
+    "height": 700
+   },
+   "hasJs": true
+  },
+  {
+   "id": "split-flap-departure-text",
+   "path": "components/text-effects/split-flap-departure-text.html",
+   "title": "Mechanical Split-Flap Departure Board",
+   "category": "text-effects",
+   "themes": [
+    "dark",
+    "retro"
+   ],
+   "tags": [
+    "split-flap",
+    "solari",
+    "airport-board",
+    "3d-flip",
+    "mechanical",
+    "typography",
+    "css-3d",
+    "interactive-text"
+   ],
+   "description": "Authentic Solari airport departure board typography with 3D hinged mechanical character tiles. Type any custom message or pick a preset to watch each tile flip through the character drum with staggered mechanical timing and hinge shadows.",
+   "techniques": [
+    "CSS 3D perspective + rotateX(-180deg) split-half flaps with backface-visibility: hidden",
+    "Upper and lower glyph halves cropped via overflow: hidden and vertical offset alignment",
+    "Staggered mechanical drum stepping queue cycling alphabetically to target characters"
+   ],
+   "recipe": "Split each character tile into stationary top/bottom halves plus a 3D animated upper flap (transform-origin: bottom) and lower flap (transform-origin: top) that rotate sequentially across the center hinge crease.",
+   "preview": {
+    "mode": "page",
+    "width": 1060,
+    "height": 680
+   },
+   "hasJs": true
+  },
+  {
+   "id": "spotlight-xray-text",
+   "path": "components/text-effects/spotlight-xray-text.html",
+   "title": "Cursor X-Ray Spotlight Text",
+   "category": "text-effects",
+   "themes": [
+    "dark",
+    "glass"
+   ],
+   "tags": [
+    "typography",
+    "clip-path",
+    "spotlight",
+    "text-stroke",
+    "xray",
+    "cursor-follow",
+    "mix-blend-mode",
+    "interactive-text"
+   ],
+   "description": "Dual-layer editorial headline where hollow wireframe stroke typography transforms into luminous solid gradient lettering inside a cursor-tracked circular X-Ray lens.",
+   "techniques": [
+    "Stacked hollow -webkit-text-stroke base layer + solid gradient top layer",
+    "Dynamic CSS clip-path: circle(var(--r) at var(--x) var(--y)) driven by pointer coordinates",
+    "Switchable lens modes: Prism Fill, Thermal Scan, and Difference Invert"
+   ],
+   "recipe": "Render the exact same headline twice on top of each other: style the bottom layer with transparent fill and 1.5px -webkit-text-stroke, then clip the filled top layer with clip-path: circle() synced to mouse X/Y.",
+   "preview": {
+    "mode": "page",
+    "width": 1000,
+    "height": 680
+   },
+   "hasJs": true
+  },
+  {
+   "id": "svg-liquid-gooey-morph",
+   "path": "components/text-effects/svg-liquid-gooey-morph.html",
+   "title": "SVG Gooey Liquid Text Morph",
+   "category": "text-effects",
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "tags": [
+    "svg-filter",
+    "gooey",
+    "feColorMatrix",
+    "morphing-text",
+    "liquid-ink",
+    "typography",
+    "optical-illusion"
+   ],
+   "description": "Molten-ink word morphing powered by an SVG feColorMatrix alpha-threshold filter. As one word blurs out and the next blurs in, the high-contrast alpha matrix fuses their edges into sharp, liquid-metal shapes.",
+   "techniques": [
+    "SVG <feColorMatrix> alpha channel amplification (255x - 140) snapping blurred pixels into crisp liquid contours",
+    "Cross-fading dual text layers with synchronized inverse CSS filter: blur() and opacity curves",
+    "X-Ray debug toggle to disable the SVG threshold filter and reveal the underlying blur trick"
+   ],
+   "recipe": "Wrap two overlapping text elements inside a container with filter: url(#gooey-threshold). Cross-fade their opacity while animating blur(0px) <-> blur(14px); the feColorMatrix snaps semi-transparent overlaps into solid organic liquid bridges.",
+   "preview": {
+    "mode": "page",
+    "width": 1000,
+    "height": 680
    },
    "hasJs": true
   },

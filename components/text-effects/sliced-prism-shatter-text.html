@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliced Prism Shatter Typography</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Sliced Prism Shatter Typography",
+  "category": "text-effects",
+  "themes": ["dark", "retro"],
+  "tags": [
+    "clip-path",
+    "polygon",
+    "sliced-text",
+    "brutalist",
+    "kinetic-typography",
+    "hover-effect",
+    "editorial",
+    "shatter"
+  ],
+  "description": "Brutalist editorial typography sliced cleanly into upper and lower CSS clip-path: polygon() halves. Hovering or clicking shears the halves apart along horizontal or diagonal fault lines, revealing a glowing hidden tagline inside the cut.",
+  "techniques": [
+    "Dual stacked text layers clipped with complementary CSS clip-path: polygon() masks",
+    "Spring-eased opposing translateX/translateY shear revealing an embedded neon ribbon",
+    "Switchable Horizontal vs Diagonal 14-degree fault-line cut geometry"
+  ],
+  "recipe": "Duplicate a display word into two absolute layers, clip the top with polygon(0 0, 100% 0, 100% 50%, 0 50%) and bottom with the inverse polygon, then translate them in opposite directions on hover to expose a hidden middle strip.",
+  "preview": {
+    "mode": "page",
+    "width": 1000,
+    "height": 700
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --bg: #0b0b0e;
+    --ink: #f4f4f6;
+    --cut-accent: #ff2e63;
+    --cut-accent-2: #08d9d6;
+    --cut-accent-3: #facc15;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 50% 45%, #181822 0%, var(--bg) 75%);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .mode-bar {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .cut-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .cut-btn.active {
+    background: #f4f4f6;
+    color: #0b0b0e;
+  }
+
+  /* Stacked Exhibition Poster Words */
+  .poster-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .slice-word {
+    position: relative;
+    display: inline-block;
+    font-family: 'Anton', 'Impact', sans-serif;
+    font-size: clamp(64px, 11vw, 126px);
+    line-height: 0.96;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* Invisible base for exact layout sizing */
+  .slice-sizer {
+    visibility: hidden;
+    display: block;
+  }
+
+  .slice-top,
+  .slice-bot {
+    position: absolute;
+    inset: 0;
+    color: var(--ink);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+  }
+
+  /* Horizontal Cut (Default) */
+  .slice-top {
+    clip-path: polygon(0 0, 100% 0, 100% 51%, 0 51%);
+  }
+  .slice-bot {
+    clip-path: polygon(0 49%, 100% 49%, 100% 100%, 0 100%);
+  }
+
+  /* Diagonal Cut Mode */
+  body.diagonal .slice-top {
+    clip-path: polygon(0 0, 100% 0, 100% 36%, 0 66%);
+  }
+  body.diagonal .slice-bot {
+    clip-path: polygon(0 64%, 100% 34%, 100% 100%, 0 100%);
+  }
+
+  /* Hidden Neon Ribbon Inside the Cut */
+  .slice-secret {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) scaleY(0.1);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    color: var(--ribbon-color, var(--cut-accent));
+    text-shadow: 0 0 14px var(--ribbon-color, var(--cut-accent));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease 0.05s, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.diagonal .slice-secret {
+    transform: translateY(-50%) rotate(-5.5deg) scaleY(0.1);
+  }
+
+  /* Shattered Active / Hover State */
+  .slice-word:hover .slice-top,
+  .slice-word.is-open .slice-top {
+    transform: translate(-14px, -12px);
+    color: #ffffff;
+  }
+
+  .slice-word:hover .slice-bot,
+  .slice-word.is-open .slice-bot {
+    transform: translate(14px, 12px);
+    color: rgba(244, 244, 246, 0.72);
+  }
+
+  .slice-word:hover .slice-secret,
+  .slice-word.is-open .slice-secret {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
+
+  body.diagonal .slice-word:hover .slice-secret,
+  body.diagonal .slice-word.is-open .slice-secret {
+    transform: translateY(-50%) rotate(-5.5deg) scaleY(1);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #71717a;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<div class="mode-bar">
+  <button class="cut-btn active" type="button" data-cut="horizontal">Horizontal Cut</button>
+  <button class="cut-btn" type="button" data-cut="diagonal">Diagonal Slash</button>
+</div>
+
+<main class="poster-list">
+  <div class="slice-word" style="--ribbon-color: #ff2e63;">
+    <span class="slice-sizer">DIMENSION</span>
+    <span class="slice-top" aria-hidden="true">DIMENSION</span>
+    <span class="slice-secret">CLIP-PATH // POLYGON SLICE</span>
+    <span class="slice-bot" aria-hidden="true">DIMENSION</span>
+  </div>
+
+  <!-- Pre-opened on load so thumbnail immediately shows the hidden ribbon trick! -->
+  <div class="slice-word is-open" style="--ribbon-color: #08d9d6;">
+    <span class="slice-sizer">REFRACT</span>
+    <span class="slice-top" aria-hidden="true">REFRACT</span>
+    <span class="slice-secret">HIDDEN LAYER REVEAL</span>
+    <span class="slice-bot" aria-hidden="true">REFRACT</span>
+  </div>
+
+  <div class="slice-word" style="--ribbon-color: #facc15;">
+    <span class="slice-sizer">VELOCITY</span>
+    <span class="slice-top" aria-hidden="true">VELOCITY</span>
+    <span class="slice-secret">SPRING SHEAR KINETICS</span>
+    <span class="slice-bot" aria-hidden="true">VELOCITY</span>
+  </div>
+</main>
+
+<p class="hint">Hover any word or click to lock the slice open</p>
+
+<script>
+(() => {
+  document.querySelectorAll('.slice-word').forEach(word => {
+    word.addEventListener('click', () => word.classList.toggle('is-open'));
+  });
+
+  document.querySelectorAll('.cut-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cut-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.body.classList.toggle('diagonal', btn.dataset.cut === 'diagonal');
+    });
+  });
+})();
+</script>
+</body>
+</html>

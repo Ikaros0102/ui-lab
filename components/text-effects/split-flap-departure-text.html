@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mechanical Split-Flap Airport Departure Board</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Mechanical Split-Flap Departure Board",
+  "category": "text-effects",
+  "themes": ["dark", "retro"],
+  "tags": [
+    "split-flap",
+    "solari",
+    "airport-board",
+    "3d-flip",
+    "mechanical",
+    "typography",
+    "css-3d",
+    "interactive-text"
+  ],
+  "description": "Authentic Solari airport departure board typography with 3D hinged mechanical character tiles. Type any custom message or pick a preset to watch each tile flip through the character drum with staggered mechanical timing and hinge shadows.",
+  "techniques": [
+    "CSS 3D perspective + rotateX(-180deg) split-half flaps with backface-visibility: hidden",
+    "Upper and lower glyph halves cropped via overflow: hidden and vertical offset alignment",
+    "Staggered mechanical drum stepping queue cycling alphabetically to target characters"
+  ],
+  "recipe": "Split each character tile into stationary top/bottom halves plus a 3D animated upper flap (transform-origin: bottom) and lower flap (transform-origin: top) that rotate sequentially across the center hinge crease.",
+  "preview": {
+    "mode": "page",
+    "width": 1060,
+    "height": 680
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 35%, #191c22 0%, #0b0c0f 80%);
+    color: #f4f4f5;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px 16px;
+  }
+
+  /* Board Chassis */
+  .solari-chassis {
+    background: linear-gradient(180deg, #1b1e24 0%, #101216 100%);
+    border-radius: 18px;
+    padding: 26px 28px 30px;
+    border: 1.5px solid #2b303a;
+    box-shadow:
+      0 32px 70px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .board-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #9ca3af;
+    border-bottom: 1px solid #262a33;
+    padding-bottom: 12px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #fbbf24;
+  }
+  .status-pill i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
+  }
+
+  .flap-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  /* Single Mechanical Split-Flap Tile */
+  .flap-tile {
+    position: relative;
+    width: 62px;
+    height: 92px;
+    perspective: 420px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 56px;
+    font-weight: 800;
+    color: #f8fafc;
+    border-radius: 7px;
+    background: #08090c;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7), 0 0 0 1px #242832;
+  }
+
+  .flap-tile.accent {
+    color: #fbbf24;
+  }
+
+  .half {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    backface-visibility: hidden;
+  }
+
+  .half span {
+    display: block;
+    height: 92px;
+    line-height: 92px;
+  }
+
+  .half-top {
+    top: 0;
+    border-radius: 7px 7px 0 0;
+    background: linear-gradient(180deg, #272b34 0%, #1b1e25 100%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.85);
+    align-items: flex-start;
+  }
+
+  .half-bot {
+    bottom: 0;
+    border-radius: 0 0 7px 7px;
+    background: linear-gradient(180deg, #171a20 0%, #22262f 100%);
+    align-items: flex-end;
+  }
+
+  /* Center Mechanical Hinge Pins */
+  .flap-tile::before,
+  .flap-tile::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 10px;
+    background: #060709;
+    border-radius: 1px;
+    z-index: 10;
+  }
+  .flap-tile::before { left: 2px; }
+  .flap-tile::after  { right: 2px; }
+
+  /* Animated 3D Flaps */
+  .flap-flip-top {
+    z-index: 4;
+    transform-origin: bottom center;
+  }
+
+  .flap-flip-bot {
+    z-index: 3;
+    transform-origin: top center;
+    transform: rotateX(90deg);
+  }
+
+  .flap-tile.flipping .flap-flip-top {
+    animation: flipTop 0.14s ease-in forwards;
+  }
+
+  .flap-tile.flipping .flap-flip-bot {
+    animation: flipBot 0.14s ease-out 0.14s forwards;
+  }
+
+  @keyframes flipTop {
+    0%   { transform: rotateX(0deg); filter: brightness(1); }
+    100% { transform: rotateX(-90deg); filter: brightness(0.45); }
+  }
+
+  @keyframes flipBot {
+    0%   { transform: rotateX(90deg); filter: brightness(0.5); }
+    100% { transform: rotateX(0deg); filter: brightness(1); }
+  }
+
+  /* Controls */
+  .controls-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .preset-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #2d323e;
+    background: #171a21;
+    color: #cbd5e1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { border-color: #fbbf24; color: #fbbf24; }
+
+  .custom-input {
+    height: 34px;
+    width: 190px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #2d323e;
+    background: #101217;
+    color: #f8fafc;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    outline: none;
+  }
+  .custom-input:focus { border-color: #fbbf24; }
+</style>
+</head>
+<body>
+
+<main class="solari-chassis">
+  <div class="board-header">
+    <span>TERMINAL 04 // SOLARI SPLIT-FLAP</span>
+    <span class="status-pill"><i></i>BOARDING</span>
+  </div>
+  <div class="flap-row" id="flapRow"></div>
+</main>
+
+<div class="controls-wrap">
+  <button class="preset-btn" type="button" data-msg="TOKYO 09:45">TOKYO 09:45</button>
+  <button class="preset-btn" type="button" data-msg="HYPERDRIVE ">HYPERDRIVE</button>
+  <button class="preset-btn" type="button" data-msg="UI LAB 2026">UI LAB 2026</button>
+  <button class="preset-btn" type="button" data-msg="DEPARTING  ">DEPARTING</button>
+  <input class="custom-input" id="customInput" type="text" maxlength="11" placeholder="TYPE MESSAGE..." aria-label="Custom board text">
+</div>
+
+<script>
+(() => {
+  const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-';
+  const SLOTS = 11;
+  const row = document.getElementById('flapRow');
+  const tiles = [];
+
+  for (let i = 0; i < SLOTS; i++) {
+    const tile = document.createElement('div');
+    tile.className = 'flap-tile' + (i >= 6 ? ' accent' : '');
+    tile.innerHTML = `
+      <div class="half half-top static-top"><span> </span></div>
+      <div class="half half-bot static-bot"><span> </span></div>
+      <div class="half half-top flap-flip-top"><span> </span></div>
+      <div class="half half-bot flap-flip-bot"><span> </span></div>
+    `;
+    row.appendChild(tile);
+    tiles.push({
+      el: tile,
+      cur: ' ',
+      target: ' ',
+      timer: null,
+      sTop: tile.querySelector('.static-top span'),
+      sBot: tile.querySelector('.static-bot span'),
+      fTop: tile.querySelector('.flap-flip-top span'),
+      fBot: tile.querySelector('.flap-flip-bot span')
+    });
+  }
+
+  function flipOnce(t, nextChar, done) {
+    t.sTop.textContent = nextChar;
+    t.fTop.textContent = t.cur;
+    t.sBot.textContent = t.cur;
+    t.fBot.textContent = nextChar;
+
+    t.el.classList.remove('flipping');
+    void t.el.offsetWidth;
+    t.el.classList.add('flipping');
+
+    t.timer = setTimeout(() => {
+      t.cur = nextChar;
+      t.sBot.textContent = nextChar;
+      t.fTop.textContent = nextChar;
+      t.el.classList.remove('flipping');
+      done();
+    }, 280);
+  }
+
+  function stepTile(t) {
+    if (t.cur === t.target) return;
+    const curIdx = Math.max(0, ALPHABET.indexOf(t.cur));
+    const tgtIdx = Math.max(0, ALPHABET.indexOf(t.target));
+    const dist = (tgtIdx - curIdx + ALPHABET.length) % ALPHABET.length;
+    // Fast-forward long jumps to max 6 flips for snappy UX
+    const step = dist > 6 ? Math.ceil(dist / 5) : 1;
+    const nextChar = ALPHABET[(curIdx + step) % ALPHABET.length];
+    flipOnce(t, nextChar, () => stepTile(t));
+  }
+
+  function setPhrase(phrase, instant = false) {
+    const padded = phrase.toUpperCase().padEnd(SLOTS, ' ').slice(0, SLOTS);
+    tiles.forEach((t, i) => {
+      clearTimeout(t.timer);
+      const ch = ALPHABET.includes(padded[i]) ? padded[i] : ' ';
+      t.target = ch;
+      if (instant) {
+        t.cur = ch;
+        t.sTop.textContent = ch;
+        t.sBot.textContent = ch;
+        t.fTop.textContent = ch;
+        t.fBot.textContent = ch;
+      } else {
+        setTimeout(() => stepTile(t), i * 45);
+      }
+    });
+  }
+
+  // Initial state visible immediately for thumbnails, then animate on click
+  setPhrase('TOKYO 09:45', true);
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => setPhrase(btn.dataset.msg));
+  });
+
+  document.getElementById('customInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.value.trim()) {
+      setPhrase(e.target.value);
+    }
+  });
+})();
+</script>
+</body>
+</html>

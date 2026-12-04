@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variable Font Proximity Wave Typography</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Variable Font Proximity Wave",
+  "category": "text-effects",
+  "themes": ["dark", "mesh"],
+  "tags": [
+    "variable-fonts",
+    "font-variation-settings",
+    "kinetic-typography",
+    "magnetic",
+    "wave",
+    "interactive-text",
+    "roboto-flex"
+  ],
+  "description": "Kinetic variable-font typography that dynamically morphs per-letter weight (wght), width (wdth), slant (slnt), and color glow based on Gaussian proximity to the cursor or an ambient harmonic wave.",
+  "techniques": [
+    "Per-character <span> decomposition with live CSS font-variation-settings interpolation",
+    "Gaussian proximity falloff driving multi-axis Roboto Flex parameters (wght 100-1000, wdth 50-150, slnt -10-0)",
+    "Seamless handoff between ambient harmonic sine wave and real-time pointer tracking"
+  ],
+  "recipe": "Load a multi-axis variable font (Roboto Flex), split the headline into character spans, and update each letter's font-variation-settings in requestAnimationFrame using distance to the cursor.",
+  "preview": {
+    "mode": "page",
+    "width": 1000,
+    "height": 680
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 45%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 50% at 30% 70%, rgba(168, 85, 247, 0.12) 0%, transparent 60%),
+      #090b12;
+    color: #f1f5f9;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(18, 22, 34, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .axis-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .axis-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #060913;
+  }
+
+  .kinetic-headline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: default;
+  }
+
+  .kinetic-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    font-family: 'Roboto Flex', system-ui, sans-serif;
+    font-size: clamp(54px, 9.5vw, 122px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  .char {
+    display: inline-block;
+    will-change: transform, font-variation-settings;
+    transition: color 0.12s linear;
+    padding: 0 1px;
+  }
+
+  .caption {
+    font-size: 12px;
+    color: rgba(148, 163, 184, 0.72);
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="controls" id="controls">
+  <button class="axis-btn active" type="button" data-axis="all">Weight + Width + Slant</button>
+  <button class="axis-btn" type="button" data-axis="weight">Heavy Weight</button>
+  <button class="axis-btn" type="button" data-axis="stretch">Elastic Stretch</button>
+</div>
+
+<div class="kinetic-headline" id="headline">
+  <div class="kinetic-line" data-text="VARIABLE"></div>
+  <div class="kinetic-line" data-text="KINETICS"></div>
+</div>
+
+<p class="caption">Hover across letters to bend font axes · Idle wave resumes automatically</p>
+
+<script>
+(() => {
+  const lines = document.querySelectorAll('.kinetic-line');
+  const chars = [];
+
+  lines.forEach(line => {
+    const text = line.dataset.text;
+    for (const ch of text) {
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.textContent = ch;
+      line.appendChild(span);
+      chars.push(span);
+    }
+  });
+
+  let mode = 'all';
+  let pointerActive = false;
+  let px = window.innerWidth / 2;
+  let py = window.innerHeight / 2;
+  let t = 0;
+
+  document.querySelectorAll('.axis-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.axis-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.axis;
+    });
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    pointerActive = true;
+    px = e.clientX;
+    py = e.clientY;
+  });
+
+  document.addEventListener('pointerleave', () => {
+    pointerActive = false;
+  });
+
+  function animate() {
+    t += 0.038;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const targetX = pointerActive ? px : w * (0.5 + Math.sin(t) * 0.24);
+    const targetY = pointerActive ? py : h * (0.5 + Math.cos(t * 0.7) * 0.08);
+
+    for (let i = 0; i < chars.length; i++) {
+      const el = chars[i];
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dist = Math.hypot(cx - targetX, cy - targetY);
+
+      // Smooth Gaussian influence (0 to 1)
+      const influence = Math.exp(-(dist * dist) / (2 * 135 * 135));
+
+      let wght = 240 + influence * 740;
+      let wdth = 78 + influence * 68;
+      let slnt = -influence * 10;
+
+      if (mode === 'weight') {
+        wdth = 100;
+        slnt = 0;
+      } else if (mode === 'stretch') {
+        wght = 350 + influence * 450;
+        wdth = 50 + influence * 100;
+        slnt = -influence * 6;
+      }
+
+      el.style.fontVariationSettings = `'wght' ${wght.toFixed(0)}, 'wdth' ${wdth.toFixed(0)}, 'slnt' ${slnt.toFixed(1)}`;
+      el.style.transform = `translateY(${(-influence * 14).toFixed(1)}px)`;
+
+      // Shift color from cool slate to bright cyan-lavender at peak
+      const hue = 205 + influence * 65;
+      const light = 64 + influence * 30;
+      const sat = 30 + influence * 68;
+      el.style.color = `hsl(${hue.toFixed(0)}, ${sat.toFixed(0)}%, ${light.toFixed(0)}%)`;
+      el.style.textShadow = influence > 0.25 ? `0 0 ${(influence * 26).toFixed(0)}px hsla(${hue.toFixed(0)}, 95%, 65%, ${(influence * 0.55).toFixed(2)})` : 'none';
+    }
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
