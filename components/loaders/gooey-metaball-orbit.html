@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG Metaball Mercury Orbit Loader</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "SVG Metaball Mercury Orbit Loader",
+  "category": "loaders",
+  "themes": ["dark", "mesh"],
+  "tags": [
+    "loader",
+    "metaball",
+    "gooey",
+    "svg-filter",
+    "feColorMatrix",
+    "liquid",
+    "orbit",
+    "spinner"
+  ],
+  "description": "Liquid-mercury metaball loader powered by SVG feGaussianBlur + feColorMatrix alpha thresholding. Orbiting droplets stretch, bridge, detach, and fuse back into a glowing plasma core.",
+  "techniques": [
+    "SVG <feGaussianBlur> + <feColorMatrix> (18x alpha - 7) liquid metaball fusion",
+    "Pure CSS keyframe orbital & linear droplet choreography with staggered delays",
+    "Interactive formation switcher (Mercury Orbit, Liquid Cradle, Twin Helix) and Raw Blur debug toggle"
+  ],
+  "recipe": "Place moving circles inside a wrapper with filter: url(#metaball-goo). When two blurred circles pass near each other, their overlapping alpha values exceed the feColorMatrix threshold and snap into a smooth liquid neck.",
+  "preview": {
+    "mode": "page",
+    "width": 900,
+    "height": 640
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 45%, #161529 0%, #090a10 75%);
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(20, 22, 34, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .ctrl-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ctrl-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #a855f7);
+    color: #06080f;
+  }
+
+  /* Metaball Stage */
+  .goo-stage {
+    position: relative;
+    width: 320px;
+    height: 260px;
+    display: grid;
+    place-items: center;
+    filter: url(#metaball-goo);
+  }
+
+  .goo-stage.raw-blur {
+    filter: blur(11px);
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #ec4899 100%);
+  }
+
+  /* Mode 1: Mercury Orbit */
+  .goo-stage[data-mode="orbit"] .core {
+    width: 68px;
+    height: 68px;
+    animation: corePulse 2.4s ease-in-out infinite;
+  }
+
+  .goo-stage[data-mode="orbit"] .sat {
+    width: 34px;
+    height: 34px;
+  }
+  .goo-stage[data-mode="orbit"] .s1 { animation: orbitA 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+  .goo-stage[data-mode="orbit"] .s2 { animation: orbitB 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) -0.86s infinite; }
+  .goo-stage[data-mode="orbit"] .s3 { animation: orbitC 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) -1.73s infinite; }
+
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.16); }
+  }
+
+  @keyframes orbitA {
+    0%   { transform: rotate(0deg) translateX(78px) scale(0.9); }
+    50%  { transform: rotate(180deg) translateX(46px) scale(1.15); }
+    100% { transform: rotate(360deg) translateX(78px) scale(0.9); }
+  }
+
+  @keyframes orbitB {
+    0%   { transform: rotate(120deg) translateX(84px) scale(1); }
+    50%  { transform: rotate(300deg) translateX(42px) scale(0.85); }
+    100% { transform: rotate(480deg) translateX(84px) scale(1); }
+  }
+
+  @keyframes orbitC {
+    0%   { transform: rotate(240deg) translateX(72px) scale(1.05); }
+    50%  { transform: rotate(420deg) translateX(48px) scale(0.9); }
+    100% { transform: rotate(600deg) translateX(72px) scale(1.05); }
+  }
+
+  /* Mode 2: Liquid Cradle (Horizontal) */
+  .goo-stage[data-mode="cradle"] .core {
+    width: 52px;
+    height: 52px;
+  }
+  .goo-stage[data-mode="cradle"] .sat {
+    width: 38px;
+    height: 38px;
+  }
+  .goo-stage[data-mode="cradle"] .s1 { animation: slideX 2.2s ease-in-out infinite; }
+  .goo-stage[data-mode="cradle"] .s2 { animation: slideX 2.2s ease-in-out -1.1s infinite; }
+  .goo-stage[data-mode="cradle"] .s3 { width: 28px; height: 28px; animation: slideX 1.1s ease-in-out infinite; }
+
+  @keyframes slideX {
+    0%, 100% { transform: translateX(-96px) scale(0.85); }
+    50% { transform: translateX(96px) scale(0.85); }
+  }
+
+  /* Mode 3: Twin Helix */
+  .goo-stage[data-mode="helix"] .core {
+    width: 44px;
+    height: 44px;
+    animation: helixY 1.8s ease-in-out infinite;
+  }
+  .goo-stage[data-mode="helix"] .sat {
+    width: 36px;
+    height: 36px;
+  }
+  .goo-stage[data-mode="helix"] .s1 { animation: helix1 1.8s ease-in-out infinite; }
+  .goo-stage[data-mode="helix"] .s2 { animation: helix2 1.8s ease-in-out infinite; }
+  .goo-stage[data-mode="helix"] .s3 { animation: helix1 1.8s ease-in-out -0.9s infinite; }
+
+  @keyframes helixY {
+    0%, 100% { transform: translateY(-28px); }
+    50% { transform: translateY(28px); }
+  }
+  @keyframes helix1 {
+    0%, 100% { transform: translate(-74px, -42px) scale(0.95); }
+    50% { transform: translate(74px, 42px) scale(1.1); }
+  }
+  @keyframes helix2 {
+    0%, 100% { transform: translate(74px, -42px) scale(1.1); }
+    50% { transform: translate(-74px, 42px) scale(0.95); }
+  }
+
+  .status-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<svg class="svg-defs" aria-hidden="true">
+  <defs>
+    <filter id="metaball-goo">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 22 -8
+      " result="goo" />
+      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="toolbar">
+  <button class="ctrl-btn active" type="button" data-mode="orbit">Mercury Orbit</button>
+  <button class="ctrl-btn" type="button" data-mode="cradle">Liquid Cradle</button>
+  <button class="ctrl-btn" type="button" data-mode="helix">Twin Helix</button>
+  <button class="ctrl-btn" id="rawBtn" type="button">Show Raw Blur</button>
+</div>
+
+<div class="goo-stage" id="gooStage" data-mode="orbit" role="status" aria-label="Loading">
+  <div class="blob core"></div>
+  <div class="blob sat s1"></div>
+  <div class="blob sat s2"></div>
+  <div class="blob sat s3"></div>
+</div>
+
+<div class="status-line">SYNTHESIZING METABALLS…</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('gooStage');
+  const modeBtns = document.querySelectorAll('[data-mode]');
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      stage.dataset.mode = btn.dataset.mode;
+    });
+  });
+
+  document.getElementById('rawBtn').addEventListener('click', (e) => {
+    const raw = stage.classList.toggle('raw-blur');
+    e.currentTarget.classList.toggle('active', raw);
+  });
+})();
+</script>
+</body>
+</html>

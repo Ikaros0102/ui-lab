@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG Motion-Path Infinity Ribbon Loader</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "SVG Motion-Path Infinity Ribbon Loader",
+  "category": "loaders",
+  "themes": ["dark", "mesh"],
+  "tags": [
+    "loader",
+    "svg-path",
+    "stroke-dashoffset",
+    "offset-path",
+    "motion-path",
+    "infinity",
+    "ribbon",
+    "plasma"
+  ],
+  "description": "Continuous glowing neon ribbon loader pairing SVG pathLength stroke-dashoffset animation with a CSS offset-path plasma spark that rides along the exact geometric tangent.",
+  "techniques": [
+    "Normalized SVG pathLength='100' making stroke-dasharray & stroke-dashoffset resolution-independent",
+    "Synchronized CSS Motion Path (offset-path + offset-distance: 0% -> 100%) leading spark",
+    "Live geometry switcher (Infinity Loop, Cyber Hex, Pulse Wave) with speed toggle"
+  ],
+  "recipe": "Set pathLength='100' on any closed SVG <path>, animate stroke-dashoffset from 0 to -100 with stroke-dasharray='26 74', and pair it with a CSS offset-path particle moving at the exact same duration.",
+  "preview": {
+    "mode": "page",
+    "width": 920,
+    "height": 640
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --dur: 2.2s;
+  }
+
+  body.turbo {
+    --dur: 1.05s;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 45%, #171429 0%, #09090f 78%);
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(18, 18, 30, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .ctrl-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ctrl-btn.active {
+    background: linear-gradient(135deg, #f43f5e, #a855f7, #38bdf8);
+    color: #ffffff;
+  }
+
+  .ribbon-stage {
+    position: relative;
+    width: 340px;
+    height: 180px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ribbon-svg {
+    width: 340px;
+    height: 180px;
+    overflow: visible;
+  }
+
+  .path-track {
+    fill: none;
+    stroke: rgba(148, 163, 184, 0.14);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .path-glow {
+    fill: none;
+    stroke: url(#ribbonGrad);
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 28 72;
+    filter: blur(10px);
+    opacity: 0.72;
+    animation: traceDash var(--dur) linear infinite;
+  }
+
+  .path-core {
+    fill: none;
+    stroke: url(#ribbonGrad);
+    stroke-width: 6.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 28 72;
+    animation: traceDash var(--dur) linear infinite;
+  }
+
+  @keyframes traceDash {
+    from { stroke-dashoffset: 0; }
+    to   { stroke-dashoffset: -100; }
+  }
+
+  /* Leading Plasma Spark riding CSS offset-path */
+  .spark-head {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+      0 0 12px 3px #ffffff,
+      0 0 26px 8px #38bdf8,
+      0 0 42px 14px #a855f7;
+    offset-distance: 0%;
+    offset-rotate: auto;
+    animation: ridePath var(--dur) linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ridePath {
+    from { offset-distance: 0%; }
+    to   { offset-distance: 100%; }
+  }
+
+  .status-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="ctrl-btn active" type="button" data-shape="infinity">Infinity ∞</button>
+  <button class="ctrl-btn" type="button" data-shape="hex">Cyber Hex</button>
+  <button class="ctrl-btn" type="button" data-shape="diamond">Orbital Star</button>
+  <button class="ctrl-btn" id="speedBtn" type="button">Turbo 2×</button>
+</div>
+
+<div class="ribbon-stage" role="status" aria-label="Loading">
+  <svg class="ribbon-svg" viewBox="0 0 340 180">
+    <defs>
+      <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="50%" stop-color="#a855f7" />
+        <stop offset="100%" stop-color="#f43f5e" />
+      </linearGradient>
+    </defs>
+    <path class="path-track" id="pTrack" pathLength="100" />
+    <path class="path-glow" id="pGlow" pathLength="100" />
+    <path class="path-core" id="pCore" pathLength="100" />
+  </svg>
+  <div class="spark-head" id="sparkHead"></div>
+</div>
+
+<div class="status-lbl">SYNCING PATH VECTOR…</div>
+
+<script>
+(() => {
+  const shapes = {
+    infinity: 'M 170 90 C 125 22, 42 22, 42 90 C 42 158, 125 158, 170 90 C 215 22, 298 22, 298 90 C 298 158, 215 158, 170 90 Z',
+    hex: 'M 170 18 L 260 54 L 260 126 L 170 162 L 80 126 L 80 54 Z',
+    diamond: 'M 170 16 Q 210 74 304 90 Q 210 106 170 164 Q 130 106 36 90 Q 130 74 170 16 Z'
+  };
+
+  const pTrack = document.getElementById('pTrack');
+  const pGlow = document.getElementById('pGlow');
+  const pCore = document.getElementById('pCore');
+  const spark = document.getElementById('sparkHead');
+
+  function setShape(key) {
+    const d = shapes[key];
+    pTrack.setAttribute('d', d);
+    pGlow.setAttribute('d', d);
+    pCore.setAttribute('d', d);
+    spark.style.offsetPath = `path("${d}")`;
+  }
+
+  setShape('infinity');
+
+  document.querySelectorAll('[data-shape]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-shape]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setShape(btn.dataset.shape);
+    });
+  });
+
+  document.getElementById('speedBtn').addEventListener('click', (e) => {
+    const turbo = document.body.classList.toggle('turbo');
+    e.currentTarget.classList.toggle('active', turbo);
+  });
+})();
+</script>
+</body>
+</html>

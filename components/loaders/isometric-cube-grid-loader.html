@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Isometric Breathing Cube Matrix Loader</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "3D Isometric Cube Wave Loader",
+  "category": "loaders",
+  "themes": ["dark", "retro"],
+  "tags": [
+    "loader",
+    "isometric",
+    "css-3d",
+    "preserve-3d",
+    "cubes",
+    "wave",
+    "staggered-delay",
+    "geometric"
+  ],
+  "description": "True CSS 3D isometric 3x3 matrix of glowing floating cubes animated with staggered Manhattan-distance delays to form diagonal, radial, and spiral elevation waves.",
+  "techniques": [
+    "CSS transform-style: preserve-3d with isometric camera projection (rotateX(58deg) rotateZ(-45deg))",
+    "3-face CSS 3D cube geometry with distinct top, left, and right directional face lighting",
+    "Algorithmic per-cell animation-delay switching between Diagonal Wave, Center Pulse, and Spiral Cascade"
+  ],
+  "recipe": "Build a 3x3 CSS Grid tilted by rotateX(58deg) rotateZ(-45deg). Construct each cube from 3 orthogonal faces and assign animation-delay based on (row + col) to create a seamless isometric wave.",
+  "preview": {
+    "mode": "page",
+    "width": 920,
+    "height": 640
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --top: #7dd3fc;
+    --left: #0284c7;
+    --right: #0f3c66;
+    --glow: rgba(56, 189, 248, 0.45);
+  }
+
+  body[data-palette="amber"] {
+    --top: #fde68a;
+    --left: #f59e0b;
+    --right: #78350f;
+    --glow: rgba(245, 158, 11, 0.45);
+  }
+
+  body[data-palette="emerald"] {
+    --top: #6ee7b7;
+    --left: #10b981;
+    --right: #064e3b;
+    --glow: rgba(16, 185, 129, 0.45);
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 45%, #131824 0%, #080a0f 80%);
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(17, 21, 32, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .ctrl-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ctrl-btn.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  /* 3D Isometric Scene */
+  .iso-scene {
+    width: 240px;
+    height: 220px;
+    display: grid;
+    place-items: center;
+    perspective: 900px;
+  }
+
+  .iso-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 10px;
+    transform-style: preserve-3d;
+    transform: rotateX(58deg) rotateZ(-45deg);
+  }
+
+  .cube {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    transform-style: preserve-3d;
+    animation: cubeFloat 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .face {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-radius: 3px;
+    transition: background 0.3s ease;
+  }
+
+  .face-top {
+    background: linear-gradient(135deg, #ffffff 0%, var(--top) 45%);
+    transform: translateZ(23px);
+    box-shadow: 0 0 18px var(--glow);
+  }
+
+  .face-left {
+    background: var(--right);
+    transform: rotateY(-90deg) translateZ(23px);
+  }
+
+  .face-right {
+    background: var(--left);
+    transform: rotateX(-90deg) translateZ(23px);
+  }
+
+  @keyframes cubeFloat {
+    0%, 100% {
+      transform: translateZ(0px) scale3d(1, 1, 1);
+    }
+    45% {
+      transform: translateZ(44px) scale3d(0.94, 0.94, 1.35);
+    }
+  }
+
+  .status-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #64748b;
+  }
+</style>
+</head>
+<body data-palette="cyan">
+
+<div class="toolbar">
+  <button class="ctrl-btn active" type="button" data-wave="diagonal">Diagonal</button>
+  <button class="ctrl-btn" type="button" data-wave="radial">Center Pulse</button>
+  <button class="ctrl-btn" type="button" data-wave="spiral">Spiral</button>
+  <button class="ctrl-btn" id="palBtn" type="button">Palette ↻</button>
+</div>
+
+<div class="iso-scene" role="status" aria-label="Loading">
+  <div class="iso-grid" id="isoGrid"></div>
+</div>
+
+<div class="status-lbl">BUILDING 3D MESH…</div>
+
+<script>
+(() => {
+  const grid = document.getElementById('isoGrid');
+  const cubes = [];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const el = document.createElement('div');
+      el.className = 'cube';
+      el.innerHTML = `<div class="face face-top"></div><div class="face face-left"></div><div class="face face-right"></div>`;
+      grid.appendChild(el);
+      cubes.push({ el, r, c });
+    }
+  }
+
+  const spiralOrder = [0, 1, 2, 5, 8, 7, 6, 3, 4];
+
+  function applyWave(mode) {
+    cubes.forEach((item, idx) => {
+      let step = 0;
+      if (mode === 'diagonal') step = item.r + item.c;
+      else if (mode === 'radial') step = Math.hypot(item.r - 1, item.c - 1) * 1.4;
+      else if (mode === 'spiral') step = spiralOrder.indexOf(idx) * 0.55;
+      item.el.style.setProperty('--d', `${(-step * 0.14).toFixed(2)}s`);
+    });
+  }
+
+  applyWave('diagonal');
+
+  document.querySelectorAll('[data-wave]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-wave]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyWave(btn.dataset.wave);
+    });
+  });
+
+  const palettes = ['cyan', 'amber', 'emerald'];
+  let pIdx = 0;
+  document.getElementById('palBtn').addEventListener('click', () => {
+    pIdx = (pIdx + 1) % palettes.length;
+    document.body.dataset.palette = palettes[pIdx];
+  });
+})();
+</script>
+</body>
+</html>

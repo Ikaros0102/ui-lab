@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glassmorphic Newton's Cradle Physics Loader</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Glassmorphic Newton's Cradle Loader",
+  "category": "loaders",
+  "themes": ["dark", "light", "glass"],
+  "tags": [
+    "loader",
+    "newtons-cradle",
+    "pendulum",
+    "physics",
+    "cubic-bezier",
+    "glassmorphism",
+    "shadows",
+    "pure-css"
+  ],
+  "description": "Physical Newton's Cradle loader built with asymmetric gravity cubic-bezier easing curves, frosted glowing glass spheres, kinetic impact flashes through the center balls, and synchronized floor contact shadows.",
+  "techniques": [
+    "Asymmetric CSS gravity physics: ease-out deceleration swinging up + ease-in acceleration falling down",
+    "Synchronized dynamic floor contact shadows scaling and fading with pendulum elevation",
+    "Toggleable Dark Obsidian Glass vs Studio Light Ceramic environment"
+  ],
+  "recipe": "Pivot the outer two pendulum arms from top center using paired cubic-bezier(0.22, 0.61, 0.36, 1) and cubic-bezier(0.55, 0.055, 0.675, 0.19) keyframes so they pause naturally at the apex and snap crisply on impact.",
+  "preview": {
+    "mode": "page",
+    "width": 920,
+    "height": 640
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --bg: radial-gradient(circle at 50% 35%, #161c2c 0%, #090c14 80%);
+    --bar: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    --wire: rgba(148, 163, 184, 0.42);
+    --ball-bg: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(56, 189, 248, 0.55) 38%, rgba(30, 58, 138, 0.88) 100%);
+    --ball-border: rgba(186, 230, 253, 0.5);
+    --ball-glow: 0 0 24px rgba(56, 189, 248, 0.35), inset 0 -6px 12px rgba(15, 23, 42, 0.65);
+    --shadow-col: rgba(0, 0, 0, 0.65);
+    --txt: #94a3b8;
+    --panel: rgba(15, 23, 42, 0.8);
+    --panel-border: rgba(255, 255, 255, 0.1);
+  }
+
+  body[data-theme="light"] {
+    --bg: radial-gradient(circle at 50% 30%, #f8fafc 0%, #e2e8f0 85%);
+    --bar: linear-gradient(180deg, #64748b 0%, #334155 100%);
+    --wire: rgba(71, 85, 105, 0.45);
+    --ball-bg: radial-gradient(circle at 34% 28%, #ffffff 0%, #cbd5e1 46%, #64748b 100%);
+    --ball-border: rgba(255, 255, 255, 0.85);
+    --ball-glow: 0 10px 20px rgba(15, 23, 42, 0.18), inset 0 -5px 10px rgba(15, 23, 42, 0.25);
+    --shadow-col: rgba(15, 23, 42, 0.24);
+    --txt: #475569;
+    --panel: rgba(255, 255, 255, 0.85);
+    --panel-border: rgba(15, 23, 42, 0.12);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    padding: 24px;
+    transition: background 0.35s ease;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+  }
+
+  .ctrl-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--txt);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ctrl-btn.active {
+    background: #38bdf8;
+    color: #060913;
+  }
+
+  /* Cradle Frame */
+  .cradle-rig {
+    position: relative;
+    width: 340px;
+    height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-beam {
+    width: 240px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bar);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    z-index: 5;
+  }
+
+  .pendulums {
+    display: flex;
+    justify-content: center;
+    margin-top: -2px;
+  }
+
+  .arm {
+    position: relative;
+    width: 38px;
+    height: 162px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+  }
+
+  .wire {
+    width: 1.5px;
+    flex: 1;
+    background: var(--wire);
+  }
+
+  .sphere {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ball-bg);
+    border: 1px solid var(--ball-border);
+    box-shadow: var(--ball-glow);
+    position: relative;
+  }
+
+  /* Asymmetric Gravity Physics: Left Arm swings out 0%-50%, Right Arm 50%-100% */
+  .arm-left {
+    animation: swingLeft 1.4s infinite;
+  }
+  .arm-right {
+    animation: swingRight 1.4s infinite;
+  }
+
+  @keyframes swingLeft {
+    0%   { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+    25%  { transform: rotate(36deg); animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19); }
+    50%, 100% { transform: rotate(0deg); }
+  }
+
+  @keyframes swingRight {
+    0%, 50% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+    75%  { transform: rotate(-36deg); animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* Kinetic Energy Flash Passing Through Center Balls on Impact */
+  body.energy-fx .arm-mid-1 .sphere { animation: pulseMid 1.4s ease-out infinite; }
+  body.energy-fx .arm-mid-2 .sphere { animation: pulseMid 1.4s ease-out 0.05s infinite; }
+  body.energy-fx .arm-mid-3 .sphere { animation: pulseMid 1.4s ease-out 0.1s infinite; }
+
+  @keyframes pulseMid {
+    0%, 48%, 56%, 98%, 100% { filter: brightness(1); }
+    51% { filter: brightness(1.45) drop-shadow(0 0 14px #38bdf8); }
+  }
+
+  /* Synchronized Floor Contact Shadows */
+  .floor-shadows {
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  .sh {
+    width: 28px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--shadow-col);
+    filter: blur(4px);
+  }
+
+  .sh-left  { animation: shLeft 1.4s infinite; }
+  .sh-right { animation: shRight 1.4s infinite; }
+
+  @keyframes shLeft {
+    0%   { transform: translateX(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+    25%  { transform: translateX(-62px) scale(0.55); opacity: 0.32; animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19); }
+    50%, 100% { transform: translateX(0) scale(1); opacity: 1; }
+  }
+
+  @keyframes shRight {
+    0%, 50% { transform: translateX(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+    75%  { transform: translateX(62px) scale(0.55); opacity: 0.32; animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19); }
+    100% { transform: translateX(0) scale(1); opacity: 1; }
+  }
+
+  .status-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body data-theme="dark" class="energy-fx">
+
+<div class="toolbar">
+  <button class="ctrl-btn active" id="themeBtn" type="button">Obsidian / Studio</button>
+  <button class="ctrl-btn active" id="fxBtn" type="button">Impact Glow</button>
+</div>
+
+<div class="cradle-rig" role="status" aria-label="Loading">
+  <div class="top-beam"></div>
+  <div class="pendulums">
+    <div class="arm arm-left"><div class="wire"></div><div class="sphere"></div></div>
+    <div class="arm arm-mid-1"><div class="wire"></div><div class="sphere"></div></div>
+    <div class="arm arm-mid-2"><div class="wire"></div><div class="sphere"></div></div>
+    <div class="arm arm-mid-3"><div class="wire"></div><div class="sphere"></div></div>
+    <div class="arm arm-right"><div class="wire"></div><div class="sphere"></div></div>
+  </div>
+  <div class="floor-shadows" aria-hidden="true">
+    <span class="sh sh-left"></span>
+    <span class="sh"></span>
+    <span class="sh"></span>
+    <span class="sh"></span>
+    <span class="sh sh-right"></span>
+  </div>
+</div>
+
+<div class="status-lbl">TRANSFERRING MOMENTUM…</div>
+
+<script>
+(() => {
+  document.getElementById('themeBtn').addEventListener('click', (e) => {
+    const isLight = document.body.dataset.theme === 'light';
+    document.body.dataset.theme = isLight ? 'dark' : 'light';
+    e.currentTarget.classList.toggle('active', isLight);
+  });
+
+  document.getElementById('fxBtn').addEventListener('click', (e) => {
+    const on = document.body.classList.toggle('energy-fx');
+    e.currentTarget.classList.toggle('active', on);
+  });
+})();
+</script>
+</body>
+</html>

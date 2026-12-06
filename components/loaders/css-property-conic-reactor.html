@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS @property Conic-Gradient Arc Loader</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "CSS @property Conic Arc Loader",
+  "category": "loaders",
+  "themes": ["dark", "glass"],
+  "tags": [
+    "loader",
+    "houdini",
+    "at-property",
+    "conic-gradient",
+    "mask-composite",
+    "spinner",
+    "progress-ring",
+    "pure-css"
+  ],
+  "description": "Zero-SVG luminous comet-tail ring loader powered by CSS Houdini @property custom angle interpolation, conic-gradient sweep tails, and radial-gradient ring masking.",
+  "techniques": [
+    "CSS Houdini @property --angle (<angle>) enabling native GPU interpolation inside conic-gradient()",
+    "Hollow ring cutout via CSS mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0)",
+    "Switchable modes: Comet Spin, Dual Counter-Arc, and Live Determinate 0-100% Progress"
+  ],
+  "recipe": "Register @property --angle with syntax '<angle>' so @keyframes can animate a conic-gradient() rotation smoothly, then punch out the inner circle with a radial-gradient CSS mask and add a blurred duplicate layer for neon bloom.",
+  "preview": {
+    "mode": "page",
+    "width": 900,
+    "height": 640
+  }
+}
+</script>
+
+<style>
+  @property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @property --angle-rev {
+    syntax: '<angle>';
+    initial-value: 360deg;
+    inherits: false;
+  }
+
+  @property --pct {
+    syntax: '<percentage>';
+    initial-value: 68%;
+    inherits: false;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 40%, #10192b 0%, #060911 78%);
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 24px;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .mode-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mode-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+  }
+
+  /* Glass Ring Reactor Housing */
+  .reactor-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ring-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 9px solid rgba(148, 163, 184, 0.09);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Conic Gradient Arc with Radial Cutout Mask */
+  .conic-arc,
+  .conic-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    --thickness: 9px;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 0.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 0.5px));
+  }
+
+  /* Mode 1: Comet Spin */
+  .reactor-wrap[data-mode="comet"] .conic-arc,
+  .reactor-wrap[data-mode="comet"] .conic-glow {
+    background: conic-gradient(
+      from var(--angle),
+      transparent 0deg,
+      transparent 120deg,
+      rgba(56, 189, 248, 0.35) 220deg,
+      #38bdf8 310deg,
+      #e0f2fe 356deg,
+      transparent 360deg
+    );
+    animation: spinAngle 1.45s linear infinite;
+  }
+
+  .conic-glow {
+    filter: blur(12px);
+    opacity: 0.78;
+  }
+
+  /* Mode 2: Dual Counter-Arc */
+  .reactor-wrap[data-mode="dual"] .conic-arc {
+    background: conic-gradient(
+      from var(--angle),
+      transparent 0deg 40deg,
+      #38bdf8 130deg,
+      #a855f7 175deg,
+      transparent 180deg 220deg,
+      #f43f5e 310deg,
+      #fb923c 355deg,
+      transparent 360deg
+    );
+    animation: spinAngle 1.8s linear infinite;
+  }
+  .reactor-wrap[data-mode="dual"] .conic-glow {
+    inset: 22px;
+    --thickness: 6px;
+    filter: none;
+    opacity: 0.9;
+    background: conic-gradient(
+      from var(--angle-rev),
+      transparent 0deg 180deg,
+      rgba(56, 189, 248, 0.25) 250deg,
+      #38bdf8 355deg,
+      transparent 360deg
+    );
+    animation: spinAngleRev 1.2s linear infinite;
+  }
+
+  /* Mode 3: Determinate Progress */
+  .reactor-wrap[data-mode="progress"] .conic-arc,
+  .reactor-wrap[data-mode="progress"] .conic-glow {
+    background: conic-gradient(
+      from 0deg,
+      #38bdf8 0%,
+      #818cf8 calc(var(--pct) * 0.65),
+      #e0f2fe var(--pct),
+      transparent var(--pct)
+    );
+    transition: --pct 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes spinAngle {
+    from { --angle: 0deg; }
+    to   { --angle: 360deg; }
+  }
+
+  @keyframes spinAngleRev {
+    from { --angle-rev: 360deg; }
+    to   { --angle-rev: 0deg; }
+  }
+
+  /* Frosted Center Readout */
+  .center-disc {
+    position: relative;
+    z-index: 3;
+    width: 146px;
+    height: 146px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(30, 41, 59, 0.72), rgba(9, 13, 24, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .readout-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+
+  .readout-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: #7dd3fc;
+    text-transform: uppercase;
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+  }
+  .slider-wrap.enabled { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="mode-btn active" type="button" data-mode="comet">Comet Spin</button>
+  <button class="mode-btn" type="button" data-mode="dual">Dual Counter-Arc</button>
+  <button class="mode-btn" type="button" data-mode="progress">Progress 0–100%</button>
+</div>
+
+<div class="reactor-wrap" id="reactor" data-mode="comet" role="status" aria-label="Loading">
+  <div class="ring-track"></div>
+  <div class="conic-glow"></div>
+  <div class="conic-arc"></div>
+  <div class="center-disc">
+    <span class="readout-num" id="readoutNum">68%</span>
+    <span class="readout-lbl" id="readoutLbl">@PROPERTY</span>
+  </div>
+</div>
+
+<div class="slider-wrap" id="sliderWrap">
+  <span>SWEEP:</span>
+  <input type="range" id="pctSlider" min="5" max="100" value="68" style="width:150px;cursor:pointer;">
+</div>
+
+<script>
+(() => {
+  const reactor = document.getElementById('reactor');
+  const numEl = document.getElementById('readoutNum');
+  const lblEl = document.getElementById('readoutLbl');
+  const sliderWrap = document.getElementById('sliderWrap');
+  const slider = document.getElementById('pctSlider');
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.mode;
+      reactor.dataset.mode = mode;
+      const isProg = mode === 'progress';
+      sliderWrap.classList.toggle('enabled', isProg);
+      lblEl.textContent = isProg ? 'DETERMINATE' : mode === 'dual' ? 'COUNTER-ARC' : '@PROPERTY';
+    });
+  });
+
+  slider.addEventListener('input', (e) => {
+    const val = e.target.value;
+    reactor.style.setProperty('--pct', `${val}%`);
+    numEl.textContent = `${val}%`;
+    if (reactor.dataset.mode !== 'progress') {
+      document.querySelector('[data-mode="progress"]').click();
+    }
+  });
+})();
+</script>
+</body>
+</html>

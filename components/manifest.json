@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T14:33:36.624Z",
- "count": 106,
+ "generated": "2026-12-06T10:41:19.481Z",
+ "count": 111,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -1101,6 +1101,139 @@
    "hasJs": true
   },
   {
+   "id": "css-property-conic-reactor",
+   "path": "components/loaders/css-property-conic-reactor.html",
+   "title": "CSS @property Conic Arc Loader",
+   "category": "loaders",
+   "themes": [
+    "dark",
+    "glass"
+   ],
+   "tags": [
+    "loader",
+    "houdini",
+    "at-property",
+    "conic-gradient",
+    "mask-composite",
+    "spinner",
+    "progress-ring",
+    "pure-css"
+   ],
+   "description": "Zero-SVG luminous comet-tail ring loader powered by CSS Houdini @property custom angle interpolation, conic-gradient sweep tails, and radial-gradient ring masking.",
+   "techniques": [
+    "CSS Houdini @property --angle (<angle>) enabling native GPU interpolation inside conic-gradient()",
+    "Hollow ring cutout via CSS mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0)",
+    "Switchable modes: Comet Spin, Dual Counter-Arc, and Live Determinate 0-100% Progress"
+   ],
+   "recipe": "Register @property --angle with syntax '<angle>' so @keyframes can animate a conic-gradient() rotation smoothly, then punch out the inner circle with a radial-gradient CSS mask and add a blurred duplicate layer for neon bloom.",
+   "preview": {
+    "mode": "page",
+    "width": 900,
+    "height": 640
+   },
+   "hasJs": true
+  },
+  {
+   "id": "elastic-pendulum-newton-loader",
+   "path": "components/loaders/elastic-pendulum-newton-loader.html",
+   "title": "Glassmorphic Newton's Cradle Loader",
+   "category": "loaders",
+   "themes": [
+    "dark",
+    "light",
+    "glass"
+   ],
+   "tags": [
+    "loader",
+    "newtons-cradle",
+    "pendulum",
+    "physics",
+    "cubic-bezier",
+    "glassmorphism",
+    "shadows",
+    "pure-css"
+   ],
+   "description": "Physical Newton's Cradle loader built with asymmetric gravity cubic-bezier easing curves, frosted glowing glass spheres, kinetic impact flashes through the center balls, and synchronized floor contact shadows.",
+   "techniques": [
+    "Asymmetric CSS gravity physics: ease-out deceleration swinging up + ease-in acceleration falling down",
+    "Synchronized dynamic floor contact shadows scaling and fading with pendulum elevation",
+    "Toggleable Dark Obsidian Glass vs Studio Light Ceramic environment"
+   ],
+   "recipe": "Pivot the outer two pendulum arms from top center using paired cubic-bezier(0.22, 0.61, 0.36, 1) and cubic-bezier(0.55, 0.055, 0.675, 0.19) keyframes so they pause naturally at the apex and snap crisply on impact.",
+   "preview": {
+    "mode": "page",
+    "width": 920,
+    "height": 640
+   },
+   "hasJs": true
+  },
+  {
+   "id": "gooey-metaball-orbit",
+   "path": "components/loaders/gooey-metaball-orbit.html",
+   "title": "SVG Metaball Mercury Orbit Loader",
+   "category": "loaders",
+   "themes": [
+    "dark",
+    "mesh"
+   ],
+   "tags": [
+    "loader",
+    "metaball",
+    "gooey",
+    "svg-filter",
+    "feColorMatrix",
+    "liquid",
+    "orbit",
+    "spinner"
+   ],
+   "description": "Liquid-mercury metaball loader powered by SVG feGaussianBlur + feColorMatrix alpha thresholding. Orbiting droplets stretch, bridge, detach, and fuse back into a glowing plasma core.",
+   "techniques": [
+    "SVG <feGaussianBlur> + <feColorMatrix> (18x alpha - 7) liquid metaball fusion",
+    "Pure CSS keyframe orbital & linear droplet choreography with staggered delays",
+    "Interactive formation switcher (Mercury Orbit, Liquid Cradle, Twin Helix) and Raw Blur debug toggle"
+   ],
+   "recipe": "Place moving circles inside a wrapper with filter: url(#metaball-goo). When two blurred circles pass near each other, their overlapping alpha values exceed the feColorMatrix threshold and snap into a smooth liquid neck.",
+   "preview": {
+    "mode": "page",
+    "width": 900,
+    "height": 640
+   },
+   "hasJs": true
+  },
+  {
+   "id": "isometric-cube-grid-loader",
+   "path": "components/loaders/isometric-cube-grid-loader.html",
+   "title": "3D Isometric Cube Wave Loader",
+   "category": "loaders",
+   "themes": [
+    "dark",
+    "retro"
+   ],
+   "tags": [
+    "loader",
+    "isometric",
+    "css-3d",
+    "preserve-3d",
+    "cubes",
+    "wave",
+    "staggered-delay",
+    "geometric"
+   ],
+   "description": "True CSS 3D isometric 3x3 matrix of glowing floating cubes animated with staggered Manhattan-distance delays to form diagonal, radial, and spiral elevation waves.",
+   "techniques": [
+    "CSS transform-style: preserve-3d with isometric camera projection (rotateX(58deg) rotateZ(-45deg))",
+    "3-face CSS 3D cube geometry with distinct top, left, and right directional face lighting",
+    "Algorithmic per-cell animation-delay switching between Diagonal Wave, Center Pulse, and Spiral Cascade"
+   ],
+   "recipe": "Build a 3x3 CSS Grid tilted by rotateX(58deg) rotateZ(-45deg). Construct each cube from 3 orthogonal faces and assign animation-delay based on (row + col) to create a seamless isometric wave.",
+   "preview": {
+    "mode": "page",
+    "width": 920,
+    "height": 640
+   },
+   "hasJs": true
+  },
+  {
    "id": "liquid-flask-loader",
    "path": "components/loaders/liquid-flask-loader.html",
    "title": "Liquid Glass Flask Loader",
@@ -1231,6 +1364,39 @@
     "mode": "page",
     "width": 1060,
     "height": 780
+   },
+   "hasJs": true
+  },
+  {
+   "id": "svg-infinity-ribbon-loader",
+   "path": "components/loaders/svg-infinity-ribbon-loader.html",
+   "title": "SVG Motion-Path Infinity Ribbon Loader",
+   "category": "loaders",
+   "themes": [
+    "dark",
+    "mesh"
+   ],
+   "tags": [
+    "loader",
+    "svg-path",
+    "stroke-dashoffset",
+    "offset-path",
+    "motion-path",
+    "infinity",
+    "ribbon",
+    "plasma"
+   ],
+   "description": "Continuous glowing neon ribbon loader pairing SVG pathLength stroke-dashoffset animation with a CSS offset-path plasma spark that rides along the exact geometric tangent.",
+   "techniques": [
+    "Normalized SVG pathLength='100' making stroke-dasharray & stroke-dashoffset resolution-independent",
+    "Synchronized CSS Motion Path (offset-path + offset-distance: 0% -> 100%) leading spark",
+    "Live geometry switcher (Infinity Loop, Cyber Hex, Pulse Wave) with speed toggle"
+   ],
+   "recipe": "Set pathLength='100' on any closed SVG <path>, animate stroke-dashoffset from 0 to -100 with stroke-dasharray='26 74', and pair it with a CSS offset-path particle moving at the exact same duration.",
+   "preview": {
+    "mode": "page",
+    "width": 920,
+    "height": 640
    },
    "hasJs": true
   },
