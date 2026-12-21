@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-06T13:52:03.110Z",
- "count": 111,
+ "generated": "2026-12-21T14:51:04.183Z",
+ "count": 112,
  "items": [
   {
    "id": "deep-space-nebula",
@@ -2959,6 +2959,45 @@
     "mode": "page",
     "width": 1080,
     "height": 760
+   },
+   "hasJs": true
+  },
+  {
+   "id": "new-year-snowglobe-console",
+   "path": "components/widgets/new-year-snowglobe-console.html",
+   "title": "Frostglass New Year Snowglobe & Festive Console",
+   "category": "widgets",
+   "themes": [
+    "dark",
+    "glass",
+    "retro"
+   ],
+   "tags": [
+    "new-year",
+    "christmas",
+    "snowglobe",
+    "winter",
+    "snowfall",
+    "countdown",
+    "garland",
+    "fireworks",
+    "glassmorphism",
+    "canvas",
+    "web-audio",
+    "brass"
+   ],
+   "description": "Atmospheric New Year winter console featuring a draped interactive fairy-light garland, a physics-driven blown-glass snowglobe with a glowing alpine cabin and swirl-on-shake snowfall, a live New Year countdown, Aurora toggle, procedural music-box chimes, and a Midnight Fireworks celebration trigger.",
+   "techniques": [
+    "Interactive blown-glass snowglobe dome with Fresnel specular arcs and shake-to-swirl 180-particle Canvas snow physics",
+    "Draped SVG catenary fairy-light garland with 4 switchable lighting palettes (Warm Gold, Nordic Ice, Festive Party, Candlelight)",
+    "Live New Year countdown timer with a 'Test Midnight' firework burst generator and Web Audio celesta chime synthesis",
+    "Carved walnut & brushed-brass pedestal plaque with tactile brass toggle switches and wax-sealed holiday wish card"
+   ],
+   "recipe": "Layer an HTML5 Canvas winter cabin & vortex snow simulation inside a circular CSS glass dome with crescent specular overlays, seated on a walnut-and-brass pedestal beside a live countdown & festive switchboard.",
+   "preview": {
+    "mode": "page",
+    "width": 1140,
+    "height": 780
    },
    "hasJs": true
   },

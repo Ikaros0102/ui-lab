@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI LAB — Frostglass New Year Snowglobe &amp; Festive Console</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script type="application/json" data-uilab-meta>
+{
+  "title": "Frostglass New Year Snowglobe & Festive Console",
+  "category": "widgets",
+  "themes": ["dark", "glass", "retro"],
+  "tags": [
+    "new-year",
+    "christmas",
+    "snowglobe",
+    "winter",
+    "snowfall",
+    "countdown",
+    "garland",
+    "fireworks",
+    "glassmorphism",
+    "canvas",
+    "web-audio",
+    "brass"
+  ],
+  "description": "Atmospheric New Year winter console featuring a draped interactive fairy-light garland, a physics-driven blown-glass snowglobe with a glowing alpine cabin and swirl-on-shake snowfall, a live New Year countdown, Aurora toggle, procedural music-box chimes, and a Midnight Fireworks celebration trigger.",
+  "techniques": [
+    "Interactive blown-glass snowglobe dome with Fresnel specular arcs and shake-to-swirl 180-particle Canvas snow physics",
+    "Draped SVG catenary fairy-light garland with 4 switchable lighting palettes (Warm Gold, Nordic Ice, Festive Party, Candlelight)",
+    "Live New Year countdown timer with a 'Test Midnight' firework burst generator and Web Audio celesta chime synthesis",
+    "Carved walnut & brushed-brass pedestal plaque with tactile brass toggle switches and wax-sealed holiday wish card"
+  ],
+  "recipe": "Layer an HTML5 Canvas winter cabin & vortex snow simulation inside a circular CSS glass dome with crescent specular overlays, seated on a walnut-and-brass pedestal beside a live countdown & festive switchboard.",
+  "preview": {
+    "mode": "page",
+    "width": 1140,
+    "height": 780
+  }
+}
+</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  :root {
+    --bg-top: #0c1322;
+    --bg-mid: #080d17;
+    --bg-bot: #04060c;
+    --gold-light: #fde68a;
+    --gold-mid: #d9a441;
+    --gold-dark: #855a18;
+    --walnut-top: #4a2715;
+    --walnut-mid: #2e160b;
+    --walnut-deep: #1a0b05;
+    --ice: #7dd3fc;
+    --card-bg: rgba(15, 22, 36, 0.72);
+    --card-border: rgba(253, 230, 138, 0.16);
+    --room-dim: 1;
+  }
+
+  body.candle-mode {
+    --bg-top: #070911;
+    --bg-mid: #04060b;
+    --bg-bot: #020306;
+    --room-dim: 0.72;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 15%, rgba(251, 191, 36, 0.08) 0%, transparent 60%),
+      radial-gradient(circle at 32% 52%, rgba(56, 189, 248, 0.09) 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+    color: #f1f5f9;
+    font-family: 'Inter', -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 58px 20px 28px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* =========================================================
+     TOP DRAPED FAIRY-LIGHT GARLAND
+     ========================================================= */
+  .garland-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 76px;
+    pointer-events: none;
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  .garland-svg {
+    width: 100%;
+    height: 76px;
+    display: block;
+  }
+
+  .bulb-glow {
+    transition: opacity 0.35s ease, fill 0.35s ease;
+    animation: bulbTwinkle var(--tw-dur, 2.8s) ease-in-out infinite;
+    animation-delay: var(--tw-del, 0s);
+  }
+
+  @keyframes bulbTwinkle {
+    0%, 100% { opacity: 0.95; }
+    50% { opacity: 0.42; }
+  }
+
+  /* =========================================================
+     MAIN CONSOLE LAYOUT (LEFT: SNOWGLOBE | RIGHT: DECK)
+     ========================================================= */
+  .holiday-stage {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 34px;
+    align-items: center;
+  }
+
+  /* =========================================================
+     LEFT: BLOWN-GLASS SNOWGLOBE & WALNUT-BRASS PEDESTAL
+     ========================================================= */
+  .snowglobe-assembly {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .globe-shaker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: bottom center;
+  }
+
+  .globe-shaker.shaking {
+    animation: globeShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  @keyframes globeShake {
+    0%   { transform: rotate(0deg) translateY(0); }
+    15%  { transform: rotate(-9deg) translateY(-10px); }
+    32%  { transform: rotate(8deg) translateY(-6px); }
+    50%  { transform: rotate(-6deg) translateY(-8px); }
+    68%  { transform: rotate(5deg) translateY(-3px); }
+    84%  { transform: rotate(-2deg) translateY(0); }
+    100% { transform: rotate(0deg) translateY(0); }
+  }
+
+  /* Crystal Blown-Glass Dome */
+  .glass-dome {
+    position: relative;
+    width: 370px;
+    height: 370px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: grab;
+    background: radial-gradient(circle at 50% 35%, #13213c 0%, #0a1224 62%, #050914 100%);
+    border: 2px solid rgba(224, 242, 254, 0.24);
+    box-shadow:
+      0 26px 65px rgba(0, 0, 0, 0.78),
+      0 0 42px rgba(125, 211, 252, 0.12),
+      inset 0 0 34px rgba(186, 230, 253, 0.22),
+      inset 0 -18px 32px rgba(251, 191, 36, 0.12);
+    z-index: 3;
+  }
+  .glass-dome:active { cursor: grabbing; }
+
+  #globeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Curved Glass Specular Crescent Reflection */
+  .glass-dome::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    width: 148px;
+    height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 55%, transparent 72%);
+    transform: rotate(-26deg);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  /* Bottom Rim Fresnel Caustic */
+  .glass-dome::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 2px 6px rgba(255, 255, 255, 0.35),
+      inset 0 -10px 22px rgba(125, 211, 252, 0.25);
+    pointer-events: none;
+    z-index: 7;
+  }
+
+  /* Carved Walnut & Brushed Brass Pedestal */
+  .pedestal-collar {
+    width: 264px;
+    height: 22px;
+    margin-top: -22px;
+    z-index: 4;
+    border-radius: 12px 12px 4px 4px;
+    background: linear-gradient(90deg, #6e4a14 0%, #e7bd65 24%, #fff1be 48%, #c99232 76%, #59390c 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  }
+
+  .pedestal-base {
+    width: 318px;
+    height: 84px;
+    border-radius: 14px 14px 26px 26px;
+    background:
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 5px),
+      linear-gradient(90deg, var(--walnut-deep) 0%, var(--walnut-top) 28%, var(--walnut-mid) 68%, var(--walnut-deep) 100%);
+    border: 1.5px solid #593018;
+    box-shadow:
+      0 24px 48px rgba(0, 0, 0, 0.85),
+      inset 0 2px 4px rgba(255, 200, 150, 0.18),
+      inset 0 -8px 18px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .brass-plaque {
+    padding: 5px 22px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #fae29c 0%, #d49d3b 52%, #a16f1e 100%);
+    border: 1px solid #fef3c7;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: #2c1805;
+    text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
+  }
+
+  .shake-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: rgba(253, 230, 138, 0.65);
+    text-transform: uppercase;
+  }
+
+  /* =========================================================
+     RIGHT: FESTIVE COUNTDOWN & CONTROL DECK
+     ========================================================= */
+  .console-panel {
+    background: var(--card-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 26px 28px;
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 65%, #d97706 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .shake-cta {
+    padding: 9px 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(253, 230, 138, 0.45);
+    background: linear-gradient(180deg, rgba(217, 164, 65, 0.25) 0%, rgba(133, 90, 24, 0.25) 100%);
+    color: var(--gold-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    transition: all 0.16s ease;
+  }
+  .shake-cta:hover {
+    background: linear-gradient(180deg, rgba(253, 230, 138, 0.34) 0%, rgba(217, 164, 65, 0.3) 100%);
+    transform: translateY(-1px);
+  }
+  .shake-cta:active { transform: translateY(1px) scale(0.97); }
+
+  /* Countdown Tiles */
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .cd-tile {
+    background: linear-gradient(180deg, rgba(10, 15, 28, 0.92) 0%, rgba(18, 25, 42, 0.85) 100%);
+    border: 1px solid rgba(253, 230, 138, 0.16);
+    border-radius: 12px;
+    padding: 13px 8px 10px;
+    text-align: center;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+    position: relative;
+  }
+
+  .cd-tile::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .cd-num {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fffbeb;
+    text-shadow: 0 0 16px rgba(251, 191, 36, 0.38);
+    line-height: 1.1;
+  }
+
+  .cd-lbl {
+    display: block;
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: #94a3b8;
+  }
+
+  /* Garland Mode Selector */
+  .section-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .row-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+
+  .pill-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .garland-btn {
+    padding: 8px 6px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(10, 15, 26, 0.65);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .garland-btn:hover { border-color: rgba(253, 230, 138, 0.35); color: #fff; }
+  .garland-btn.active {
+    background: rgba(251, 191, 36, 0.18);
+    border-color: var(--gold-light);
+    color: var(--gold-light);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+  }
+
+  /* 3 Brass Hardware Toggles + Midnight Fireworks Trigger */
+  .switches-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .brass-toggle {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(10, 14, 24, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .brass-toggle span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+  }
+
+  .toggle-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #334155;
+    box-shadow: inset 0 1px 2px #000;
+    transition: all 0.2s ease;
+  }
+
+  .brass-toggle.active {
+    border-color: rgba(125, 211, 252, 0.45);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .brass-toggle.active .toggle-led {
+    background: #38bdf8;
+    box-shadow: 0 0 10px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.5);
+  }
+
+  /* Bottom Wish Card + Midnight Fireworks Button */
+  .footer-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .wish-card {
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.08) 0%, rgba(15, 23, 42, 0.55) 100%);
+    border: 1px dashed rgba(253, 230, 138, 0.28);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .wish-card:hover { border-color: rgba(253, 230, 138, 0.55); }
+
+  .wax-seal {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ef4444 0%, #b91c1c 65%, #7f1d1d 100%);
+    border: 1.5px solid #fca5a5;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .wish-copy small {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    color: var(--gold-light);
+    opacity: 0.75;
+    margin-bottom: 2px;
+  }
+  .wish-copy p {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #f8fafc;
+  }
+
+  .midnight-btn {
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid #fde68a;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #1c0f02;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.4), 0 6px 16px rgba(0, 0, 0, 0.5);
+    transition: transform 0.14s ease, filter 0.15s ease;
+  }
+  .midnight-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .midnight-btn:active { transform: translateY(1px) scale(0.97); }
+
+  @media (max-width: 920px) {
+    .holiday-stage {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP DRAPED FAIRY-LIGHT GARLAND -->
+<div class="garland-wrap" aria-hidden="true">
+  <svg class="garland-svg" id="garlandSvg" viewBox="0 0 1200 76" preserveAspectRatio="none">
+    <path d="M -20 10 Q 150 58 320 18 T 660 22 T 1000 18 T 1220 12" fill="none" stroke="#1e293b" stroke-width="3" />
+    <g id="garlandBulbs"></g>
+  </svg>
+</div>
+
+<main class="holiday-stage">
+  <!-- LEFT: BLOWN-GLASS SNOWGLOBE -->
+  <section class="snowglobe-assembly">
+    <div class="globe-shaker" id="globeShaker">
+      <div class="glass-dome" id="glassDome" title="Click or drag to shake the snowglobe!">
+        <canvas id="globeCanvas" width="370" height="370"></canvas>
+      </div>
+      <div class="pedestal-collar"></div>
+      <div class="pedestal-base">
+        <div class="brass-plaque">WINTER · 2027</div>
+        <span class="shake-hint">Click glass to swirl snow</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: FESTIVE COUNTDOWN & CONTROL DECK -->
+  <section class="console-panel">
+    <div class="panel-header">
+      <div>
+        <div class="eyebrow">✦ Solstice Observatory</div>
+        <h1 class="panel-title">New Year Eve</h1>
+      </div>
+      <button class="shake-cta" id="shakeBtn" type="button">❄ SHAKE GLOBE</button>
+    </div>
+
+    <!-- Live Countdown -->
+    <div class="countdown-grid" aria-label="Countdown to New Year">
+      <div class="cd-tile"><span class="cd-num" id="cdDays">10</span><span class="cd-lbl">DAYS</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdHrs">04</span><span class="cd-lbl">HOURS</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdMin">10</span><span class="cd-lbl">MINS</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdSec">42</span><span class="cd-lbl">SECS</span></div>
+    </div>
+
+    <!-- Garland Lighting Modes -->
+    <div class="section-row">
+      <span class="row-lbl">Fairy Garland Palette</span>
+      <div class="pill-group" id="garlandModes">
+        <button class="garland-btn active" type="button" data-garland="gold">Warm Gold</button>
+        <button class="garland-btn" type="button" data-garland="ice">Nordic Ice</button>
+        <button class="garland-btn" type="button" data-garland="party">Festive</button>
+        <button class="garland-btn" type="button" data-garland="candle">Dim Room</button>
+      </div>
+    </div>
+
+    <!-- Weather & Audio Switches -->
+    <div class="switches-row">
+      <button class="brass-toggle" id="blizzardBtn" type="button">
+        <span>BLIZZARD</span>
+        <i class="toggle-led"></i>
+      </button>
+      <button class="brass-toggle active" id="auroraBtn" type="button">
+        <span>AURORA</span>
+        <i class="toggle-led"></i>
+      </button>
+      <button class="brass-toggle" id="chimeBtn" type="button" title="Play procedural celesta chime">
+        <span>CHIME ♪</span>
+        <i class="toggle-led"></i>
+      </button>
+    </div>
+
+    <!-- Wish Seal + Midnight Fireworks Trigger -->
+    <div class="footer-actions">
+      <div class="wish-card" id="wishCard" title="Click to stamp a new holiday wish">
+        <div class="wax-seal">✦</div>
+        <div class="wish-copy">
+          <small>HOLIDAY SEAL · CLICK TO CHANGE</small>
+          <p id="wishText">May 2027 glow bright &amp; clear.</p>
+        </div>
+      </div>
+
+      <button class="midnight-btn" id="fireworkBtn" type="button">🎆 MIDNIGHT</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. DRAPED FAIRY-LIGHT GARLAND
+  // =========================================================================
+  const bulbGroup = document.getElementById('garlandBulbs');
+  const bulbPoints = [
+    [60, 26], [150, 38], [240, 28], [330, 18], [420, 32], [510, 36],
+    [600, 24], [690, 24], [780, 36], [870, 32], [960, 20], [1050, 34], [1140, 24]
+  ];
+  const palettes = {
+    gold:   ['#fde68a', '#fbbf24', '#fef3c7', '#f59e0b'],
+    ice:    ['#bae6fd', '#38bdf8', '#e0f2fe', '#818cf8'],
+    party:  ['#fb7185', '#fbbf24', '#34d399', '#38bdf8', '#c084fc'],
+    candle: ['#f59e0b', '#fb923c', '#fde68a']
+  };
+
+  function renderGarland(mode) {
+    const cols = palettes[mode] || palettes.gold;
+    bulbGroup.innerHTML = bulbPoints.map(([x, y], i) => {
+      const col = cols[i % cols.length];
+      const dur = (2.2 + (i % 4) * 0.55).toFixed(2);
+      const del = (-(i * 0.37)).toFixed(2);
+      return `
+        <g>
+          <line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y + 4}" stroke="#334155" stroke-width="2"/>
+          <circle class="bulb-glow" cx="${x}" cy="${y + 9}" r="14" fill="${col}" opacity="0.22" style="--tw-dur:${dur}s;--tw-del:${del}s;filter:blur(7px);"/>
+          <circle class="bulb-glow" cx="${x}" cy="${y + 9}" r="4.5" fill="${col}" style="--tw-dur:${dur}s;--tw-del:${del}s;"/>
+        </g>
+      `;
+    }).join('');
+  }
+  renderGarland('gold');
+
+  document.querySelectorAll('#garlandModes .garland-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#garlandModes .garland-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const m = btn.dataset.garland;
+      document.body.classList.toggle('candle-mode', m === 'candle');
+      renderGarland(m);
+    });
+  });
+
+  // =========================================================================
+  // 2. LIVE NEW YEAR COUNTDOWN
+  // =========================================================================
+  function updateCountdown() {
+    const now = new Date();
+    const nextYear = now.getFullYear() + 1;
+    const target = new Date(nextYear, 0, 1, 0, 0, 0);
+    const diff = Math.max(0, target - now);
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff / 3600000) % 24);
+    const m = Math.floor((diff / 60000) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+    document.getElementById('cdHrs').textContent  = String(h).padStart(2, '0');
+    document.getElementById('cdMin').textContent  = String(m).padStart(2, '0');
+    document.getElementById('cdSec').textContent  = String(s).padStart(2, '0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // =========================================================================
+  // 3. PROCEDURAL WEB AUDIO CELESTA CHIME (USER-GESTURE TRIGGERED)
+  // =========================================================================
+  let audioCtx = null;
+  function playHolidayChime() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1318.5];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = audioCtx.currentTime + i * 0.13;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.09, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 1.0);
+      });
+    } catch {}
+  }
+
+  // =========================================================================
+  // 4. SNOWGLOBE CANVAS ENGINE (CABIN + AURORA + VORTEX SNOW + FIREWORKS)
+  // =========================================================================
+  const canvas = document.getElementById('globeCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  let blizzard = false;
+  let auroraOn = true;
+  let swirlEnergy = 0;
+
+  // Snowflakes
+  const flakes = Array.from({ length: 185 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 0.9 + Math.random() * 2.6,
+    vy: 0.35 + Math.random() * 0.95,
+    vx: (Math.random() - 0.5) * 0.4,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.45 + Math.random() * 0.55
+  }));
+
+  // Stars
+  const stars = Array.from({ length: 42 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * (H * 0.58),
+    r: 0.6 + Math.random() * 1.2,
+    ph: Math.random() * Math.PI * 2
+  }));
+
+  // Fireworks particles
+  const sparks = [];
+  function spawnFirework(cx, cy) {
+    const colors = ['#fde68a', '#fb923c', '#38bdf8', '#f472b6', '#a7f3d0'];
+    const col = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 48; i++) {
+      const a = (Math.PI * 2 * i) / 48 + Math.random() * 0.12;
+      const spd = 1.4 + Math.random() * 3.1;
+      sparks.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 1,
+        col
+      });
+    }
+  }
+
+  function triggerShake() {
+    swirlEnergy = 1.0;
+    const shaker = document.getElementById('globeShaker');
+    shaker.classList.remove('shaking');
+    void shaker.offsetWidth;
+    shaker.classList.add('shaking');
+    flakes.forEach(f => {
+      f.vx += (Math.random() - 0.5) * 6.5;
+      f.vy -= Math.random() * 4.5;
+    });
+  }
+
+  document.getElementById('glassDome').addEventListener('click', triggerShake);
+  document.getElementById('shakeBtn').addEventListener('click', triggerShake);
+
+  document.getElementById('blizzardBtn').addEventListener('click', (e) => {
+    blizzard = !blizzard;
+    e.currentTarget.classList.toggle('active', blizzard);
+  });
+
+  document.getElementById('auroraBtn').addEventListener('click', (e) => {
+    auroraOn = !auroraOn;
+    e.currentTarget.classList.toggle('active', auroraOn);
+  });
+
+  document.getElementById('chimeBtn').addEventListener('click', (e) => {
+    e.currentTarget.classList.add('active');
+    playHolidayChime();
+    setTimeout(() => e.currentTarget.classList.remove('active'), 950);
+  });
+
+  document.getElementById('fireworkBtn').addEventListener('click', () => {
+    spawnFirework(115, 118);
+    setTimeout(() => spawnFirework(252, 98), 220);
+    setTimeout(() => spawnFirework(185, 82), 450);
+    playHolidayChime();
+  });
+
+  const wishes = [
+    'May 2027 glow bright & clear.',
+    'Warmth, peace & bug-free deploys.',
+    'Magic in every pixel & frame.',
+    'Starlight skies & cozy winter nights.'
+  ];
+  let wIdx = 0;
+  document.getElementById('wishCard').addEventListener('click', () => {
+    wIdx = (wIdx + 1) % wishes.length;
+    document.getElementById('wishText').textContent = wishes[wIdx];
+  });
+
+  function drawPine(x, baseY, h, col) {
+    ctx.fillStyle = col;
+    for (let i = 0; i < 3; i++) {
+      const y = baseY - i * (h * 0.28);
+      const w = (h * 0.42) * (1 - i * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(x, y - h * 0.46);
+      ctx.lineTo(x - w, y);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  let t = 0;
+  function renderGlobe() {
+    t += 0.022;
+    swirlEnergy *= 0.965;
+
+    // 1. Deep Twilight Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#091124');
+    sky.addColorStop(0.55, '#132444');
+    sky.addColorStop(1, '#1e3254');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Aurora Borealis Shimmer
+    if (auroraOn) {
+      ctx.save();
+      const aur = ctx.createLinearGradient(40, 30, 320, 180);
+      aur.addColorStop(0, 'rgba(52, 211, 153, 0)');
+      aur.addColorStop(0.35, 'rgba(52, 211, 153, 0.24)');
+      aur.addColorStop(0.65, 'rgba(56, 189, 248, 0.22)');
+      aur.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = aur;
+      ctx.beginPath();
+      ctx.moveTo(0, 140);
+      for (let x = 0; x <= W; x += 20) {
+        const y = 92 + Math.sin(x * 0.022 + t) * 22 + Math.cos(x * 0.014 - t * 0.7) * 14;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, 200);
+      ctx.lineTo(0, 200);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Stars & Golden Crescent Moon
+    stars.forEach(s => {
+      const a = 0.35 + Math.abs(Math.sin(t * 1.4 + s.ph)) * 0.65;
+      ctx.fillStyle = `rgba(255, 250, 230, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.save();
+    ctx.shadowColor = '#fde68a';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(278, 86, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0e1b35';
+    ctx.beginPath();
+    ctx.arc(285, 81, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Distant Snowy Hills
+    ctx.fillStyle = '#1d3252';
+    ctx.beginPath();
+    ctx.moveTo(0, 275);
+    ctx.quadraticCurveTo(95, 215, 205, 255);
+    ctx.quadraticCurveTo(300, 225, W, 270);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.fill();
+
+    // 5. Pine Trees
+    drawPine(82, 278, 68, '#102438');
+    drawPine(120, 286, 54, '#15304a');
+    drawPine(275, 282, 74, '#102438');
+    drawPine(306, 290, 56, '#15304a');
+
+    // 6. Cozy Glowing Alpine Cabin
+    const cx = 185, cy = 278;
+    // Chimney smoke
+    for (let i = 0; i < 4; i++) {
+      const sy = cy - 68 - ((t * 18 + i * 16) % 58);
+      const sx = cx + 22 + Math.sin(t + i) * 7;
+      const alpha = Math.max(0, 0.35 - (cy - 68 - sy) / 160);
+      ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5 + i * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Chimney
+    ctx.fillStyle = '#472515';
+    ctx.fillRect(cx + 16, cy - 66, 10, 24);
+    // Cabin body
+    ctx.fillStyle = '#3b1e10';
+    ctx.fillRect(cx - 34, cy - 38, 68, 42);
+    // Snowy Roof
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.moveTo(cx - 44, cy - 36);
+    ctx.lineTo(cx, cy - 70);
+    ctx.lineTo(cx + 44, cy - 36);
+    ctx.closePath();
+    ctx.fill();
+    // Warm Glowing Windows
+    ctx.save();
+    ctx.shadowColor = '#fbbf24';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(cx - 22, cy - 24, 14, 14);
+    ctx.fillRect(cx + 8, cy - 24, 14, 14);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(cx - 5, cy - 18, 10, 22);
+    ctx.restore();
+
+    // 7. Foreground Snow Bank
+    const bank = ctx.createLinearGradient(0, 272, 0, H);
+    bank.addColorStop(0, '#e2eef8');
+    bank.addColorStop(0.55, '#b8d0e8');
+    bank.addColorStop(1, '#7a9ec2');
+    ctx.fillStyle = bank;
+    ctx.beginPath();
+    ctx.moveTo(0, 286);
+    ctx.quadraticCurveTo(185, 258, W, 286);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.fill();
+
+    // Warm window snow reflection on snowbank
+    const warmSpill = ctx.createRadialGradient(cx, 284, 4, cx, 294, 62);
+    warmSpill.addColorStop(0, 'rgba(251, 191, 36, 0.36)');
+    warmSpill.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = warmSpill;
+    ctx.fillRect(cx - 70, 268, 140, 60);
+
+    // 8. Fireworks Sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.045;
+      p.life -= 0.018;
+      if (p.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = p.col;
+      ctx.globalAlpha = p.life;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2 * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // 9. Vortex & Blizzard Snowfall
+    const speedMult = blizzard ? 2.6 : 1;
+    const wind = blizzard ? 1.8 : 0.25;
+    flakes.forEach(f => {
+      if (swirlEnergy > 0.03) {
+        const dx = f.x - W / 2;
+        const dy = f.y - H / 2;
+        f.vx += (-dy * 0.0022) * swirlEnergy;
+        f.vy += (dx * 0.0022) * swirlEnergy;
+      }
+      f.vx = f.vx * 0.96 + (Math.sin(t + f.phase) * 0.35 + wind) * 0.04;
+      f.vy = Math.min(3.5 * speedMult, f.vy * 0.96 + (0.55 + f.r * 0.22) * speedMult * 0.06);
+      f.x += f.vx;
+      f.y += f.vy;
+
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      if (f.x > W + 6) f.x = -6;
+      if (f.x < -6) f.x = W + 6;
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(renderGlobe);
+  }
+  renderGlobe();
+})();
+</script>
+</body>
+</html>
